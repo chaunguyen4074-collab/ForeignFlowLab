@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="vi" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080d23">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <title>Trực tiếp · Foreign Flow Lab</title>
+  <meta name="description" content="Theo dõi bảng giá, sổ lệnh và số liệu khối ngoại trong phiên trên HOSE, HNX và UPCoM.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="live.css">
+  <link rel="stylesheet" href="interface.css">
+</head>
+<body>
+<div class="live-shell">
+  <a class="skip-link" href="#live-workspace">Đến nội dung chính</a>
+  <header class="live-header">
+    <a class="live-brand" href="index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Foreign Flow <strong>Lab</strong></span></a>
+    <div class="tools"><a class="tool" href="index.html">Dữ liệu lịch sử</a><button class="tool theme-tool" id="live-theme" aria-label="Đổi giao diện sáng tối">☾</button></div>
+  </header>
+  <main>
+  <section class="live-hero" aria-labelledby="live-title">
+    <div class="heading">
+      <div class="hero-copy">
+        <p class="hero-source">SSI FastConnect · HOSE, HNX và UPCoM</p>
+        <h1 id="live-title">Thị trường trực tiếp</h1>
+        <p class="subtitle">Giá, sổ lệnh và giao dịch khối ngoại trong phiên.</p>
+      </div>
+      <span class="live-state" id="connection" role="status">Đang kết nối…</span>
+    </div>
+  </section>
+  <div class="live-content" id="live-workspace" tabindex="-1">
+  <div class="notice" id="live-notice" role="status">Đang kiểm tra kết nối dữ liệu.</div>
+  <section class="panel full" id="live-setup" hidden>
+    <div class="panel-head"><div><h2>Mở dịch vụ trực tiếp</h2><p class="subtitle">Trang sẽ tự kết nối lại khi dịch vụ sẵn sàng.</p></div></div>
+    <div id="live-local-help">
+      <ol>
+        <li>Trong thư mục dự án, nhấp đôi <strong>start-live.bat</strong> và giữ cửa sổ đó mở.</li>
+        <li>Nếu thiếu thư viện hoặc thông tin SSI, hoàn tất phần cài đặt trong README, lưu file <strong>.env</strong> của bạn rồi đóng và mở lại cửa sổ chạy dịch vụ.</li>
+        <li>Đợi trang kết nối lại, hoặc <a href="http://127.0.0.1:3001/live.html">mở dịch vụ trực tiếp tại cổng 3001</a> sau khi đã khởi chạy.</li>
+      </ol>
+      <p class="scope-note">Với bản chương trình mới, đóng cửa sổ start.bat cũ rồi mở lại start.bat để dùng chung một dịch vụ cho lịch sử và live. Chỉ xem dữ liệu lịch sử thì không cần khóa SSI.</p>
+    </div>
+    <p class="scope-note" id="live-remote-help" hidden>Website này chưa có dịch vụ dữ liệu trực tiếp khả dụng. Quản trị viên cần triển khai backend live; bản website tĩnh chỉ hiển thị được dữ liệu lịch sử đã xuất.</p>
+  </section>
+  <div class="kpis live-kpis">
+    <div class="kpi"><div class="kpi-label">Mã đã nhận bản tin</div><div class="kpi-value" id="coverage">—</div><div class="kpi-foot">Không nhận bản tin chưa đồng nghĩa không giao dịch</div></div>
+    <div class="kpi"><div class="kpi-label">Bản tin gần nhất nhận lúc</div><div class="kpi-value live-time" id="received">—</div><div class="kpi-foot">Giờ Việt Nam · thời điểm hệ thống nhận</div></div>
+    <div class="kpi"><div class="kpi-label">Tổng bản tin đã nhận</div><div class="kpi-value" id="events">0</div><div class="kpi-foot">Từ khi khởi động dịch vụ</div></div>
+  </div>
+  <div class="live-workspace">
+    <section class="panel chart-panel live-activity" aria-labelledby="activity-title">
+      <div class="panel-head"><div><h2 id="activity-title">10 mã giao dịch sôi động nhất</h2><p class="subtitle">Khối lượng khớp lệnh lũy kế trong phiên · HOSE, HNX và UPCoM</p></div></div>
+      <ul class="activity-chart" id="live-active"></ul>
+      <p class="live-empty" id="active-empty">Chờ dữ liệu khớp lệnh từ SSI.</p>
+    </section>
+    <section class="panel live-detail" aria-labelledby="detail-title">
+      <div class="panel-head live-detail-head"><div><h2 id="detail-title">Sổ lệnh <span id="book-symbol"></span></h2><p class="subtitle" id="book-time">Chọn mã từ biểu đồ hoặc bảng giá.</p></div><button class="tool" id="live-reset" hidden>Toàn thị trường</button></div>
+      <div class="table-wrap"><table class="book-table" aria-label="Năm mức giá mua và bán tốt nhất"><thead><tr><th scope="col">KL mua</th><th scope="col">Giá mua</th><th scope="col">Giá bán</th><th scope="col">KL bán</th></tr></thead><tbody id="live-book"><tr><td colspan="4" class="live-empty">Chờ bản tin sổ lệnh.</td></tr></tbody></table></div>
+      <div class="live-tape-head"><h3>Khớp lệnh gần đây</h3><span id="tape-scope">Toàn thị trường</span></div>
+      <div class="table-wrap live-tape"><table aria-label="Giao dịch đã khớp gần đây"><thead><tr><th scope="col">Mã</th><th scope="col">Giờ khớp</th><th scope="col">Giá (₫)</th><th scope="col">KL</th><th scope="col">Chiều</th></tr></thead><tbody id="live-trades"><tr><td colspan="5" class="live-empty">Chờ bản tin khớp lệnh.</td></tr></tbody></table></div>
+    </section>
+  </div>
+  <section class="panel full">
+    <div class="panel-head"><h2>Bảng giá</h2></div>
+    <div class="live-filters"><div class="field"><label for="live-query">TÌM CỔ PHIẾU</label><input id="live-query" type="search" placeholder="FPT, HPG…" autocomplete="off"></div><div class="field"><label for="live-board">SÀN GIAO DỊCH</label><select id="live-board"><option value="ALL">Tất cả các sàn</option><option>HOSE</option><option>HNX</option><option>UPCOM</option></select></div><span class="mini-note" id="match-count"></span></div>
+    <div class="table-wrap"><table><thead><tr><th>Mã</th><th>Sàn</th><th>Giá gần nhất (₫)</th><th>Khối lượng phiên</th><th>NN mua (tỷ ₫)</th><th>NN bán (tỷ ₫)</th><th>Ròng (tỷ ₫)</th><th>Nhận giá lúc</th><th>Nhận NN lúc</th></tr></thead><tbody id="live-rows"><tr><td colspan="9">Chờ bản tin từ SSI…</td></tr></tbody></table></div>
+    <div class="inline-actions live-pager"><button class="tool" id="live-prev">← Trước</button><span id="live-page">1 / 1</span><button class="tool" id="live-next">Sau →</button></div>
+  </section>
+  <p class="scope-note">Bảng tự cập nhật mỗi 2 giây từ luồng SSI. Giá và số liệu NN có thể được nhận ở các thời điểm khác nhau; dấu — nghĩa là chưa có số liệu xác nhận. Bản tin room có toàn bộ số tiền bằng 0 được giữ là chưa xác nhận vì SDK không phân biệt trường thiếu với giá trị 0.</p>
+  <p class="scope-note">Số tiền NN là giá trị được SSI phát trong bản tin room; không cộng dồn các bản tin và không suy ra từ thay đổi room. Dữ liệu trong phiên chưa dùng cho lợi suất và hồi quy của bộ lịch sử cuối ngày. Ngoài giờ giao dịch, bản tin mới có thể không xuất hiện.</p>
+  </div>
+  </main>
+  <footer class="footer">Foreign Flow Lab · Nguồn SSI WebSocket · Chỉ phục vụ nghiên cứu</footer>
+</div>
+<script type="module" src="live.js"></script>
+</body></html>

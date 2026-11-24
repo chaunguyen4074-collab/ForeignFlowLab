@@ -1,0 +1,15 @@
+.env
+.venv/
+__pycache__/
+*.sqlite*
+*.log
+collector/ssi-session.lock
+collector/daily-update.lock
+collector/daily-status.json
+collector/daily-sync-result.json
+.openai/.local/
+.vercel/
+
+# Generated collector reports and backups
+/collector/*.json
+/collector/backups/
