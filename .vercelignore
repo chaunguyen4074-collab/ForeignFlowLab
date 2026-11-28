@@ -1,0 +1,14 @@
+.env
+.env.*
+**/.env
+**/.env.*
+**/*.sqlite*
+**/*.log
+**/__pycache__/
+/.venv/
+/collector/
+/dist/data.json
+/dist/research/
+/build-vercel/
+/UX/foreign-flow-lab/build/
+/UX/foreign-flow-lab/node_modules/

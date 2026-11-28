@@ -8,6 +8,7 @@ import time
 from contextlib import closing
 from datetime import date, datetime, timedelta
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from zoneinfo import ZoneInfo
 try:
     from session_lock import session_lock
@@ -58,7 +59,8 @@ def run_daily():
     environment={**os.environ,'PYTHONUTF8':'1','PYTHONIOENCODING':'utf-8'}
     result_path=ROOT/'collector/daily-sync-result.json'
     code=1
-    with (ROOT/'collector/daily.log').open('a',encoding='utf-8') as log:
+    with (ROOT/'collector/daily.log').open('a',encoding='utf-8') as log, TemporaryDirectory(prefix='daily-', dir=ROOT/'collector') as staging:
+        snapshot = Path(staging)/'data.json'
         try:
             start=update_start(ROOT/'collector/market.sqlite',today)
             log.write(f'\nDaily refresh: {start} to {today}; started {status["started_at"]}\n')
@@ -66,11 +68,13 @@ def run_daily():
                 status['attempts']=attempt+1
                 write_status(status)
                 result_path.unlink(missing_ok=True)
+                snapshot.unlink(missing_ok=True)
                 log.write(f'Daily refresh attempt {attempt+1}/3\n')
                 log.flush()
                 try:
                     result=subprocess.run([sys.executable,str(ROOT/'collector/sync.py'),
                         '--from',start.isoformat(),'--to',today.isoformat(),
+                        '--output',str(snapshot),
                         '--result-file',str(result_path)],cwd=ROOT,stdout=log,stderr=log,
                         env=environment,timeout=3600)
                     code=result.returncode
@@ -88,14 +92,27 @@ def run_daily():
                 log.write(f'Retrying daily refresh in {delay} seconds.\n')
                 log.flush()
                 time.sleep(delay)
-            if code == 0:
-                status['last_success_at']=datetime.now(VN).isoformat()
+            if code == 0 or run.get('collection_status') == 'finished_with_errors':
+                try:
+                    published = subprocess.run([sys.executable, '-m', 'research.publish',
+                        '--snapshot', str(snapshot), '--install-snapshot', str(ROOT/'dist/data.json')],
+                        cwd=ROOT, stdout=log, stderr=log, env=environment, timeout=3600)
+                    status['research_exit_code'] = published.returncode
+                except subprocess.TimeoutExpired:
+                    status['research_exit_code'] = 1
+                    log.write('Research publication exceeded one hour.\n')
+                if status['research_exit_code'] != 0:
+                    status['failure_type'] = 'ResearchPublicationFailed'
+                code = code or status['research_exit_code']
+                log.write(f'Research publication exit code: {status["research_exit_code"]}\n')
             log.flush()
             audit=subprocess.run([sys.executable,str(ROOT/'collector/audit.py')],cwd=ROOT,
                                  stdout=log,stderr=log,env=environment,timeout=300)
             status['audit_exit_code']=audit.returncode
             code=code or audit.returncode
             log.write(f'Data quality report exit code: {audit.returncode}\n')
+            if code == 0:
+                status['last_success_at']=datetime.now(VN).isoformat()
         except Exception as exc:
             status['failure_type']=type(exc).__name__
             log.write('Daily refresh failed: '+type(exc).__name__+'\n')

@@ -1,0 +1,18 @@
+import { copyFileSync, cpSync, existsSync, mkdirSync, realpathSync, rmSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = realpathSync(fileURLToPath(new URL('../', import.meta.url)));
+const output = join(root, 'build-vercel');
+const react = join(root, 'UX', 'foreign-flow-lab', 'build');
+const legacy = ['index.html', 'app.js', 'analytics.js', 'demo.js', 'interface.css', 'style.css', 'refresh.js',
+  'live.html', 'live.css', 'live.js', 'live-connection.js'];
+
+if (!statSync(join(react, 'index.html')).isFile()) throw new Error('Build React before packaging Vercel.');
+if (existsSync(output)) {
+  if (realpathSync(output) !== output) throw new Error('Vercel output must be a directory inside the repository.');
+  rmSync(output, { recursive: true });
+}
+mkdirSync(output);
+for (const file of legacy) copyFileSync(join(root, 'dist', file), join(output, file));
+cpSync(react, join(output, 'react'), { recursive: true });

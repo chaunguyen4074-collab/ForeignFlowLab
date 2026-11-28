@@ -20,6 +20,20 @@ Website xem và phân tích giao dịch khối ngoại trên HOSE, HNX và UPCoM
 
 <a id="mo-website"></a>
 
+### Dashboard React
+
+Mở [dashboard mới](http://127.0.0.1:3000/react/) khi máy chủ Python của `start.bat` đang chạy. Đường dẫn `/` mở giao diện cũ và `/live.html` mở bảng Live riêng.
+
+Nếu cần build lại frontend, chạy trong `UX/foreign-flow-lab/`:
+
+```powershell
+bun install --frozen-lockfile
+npm run lint
+npm run build
+```
+
+Vite xuất tệp vào `UX/foreign-flow-lab/build/`. `collector/daily.py` xuất nghiên cứu trước khi đưa snapshot mới ra phục vụ. Máy chủ dùng `dist/data.json` và manifest nghiên cứu tương ứng với SHA-256 của snapshot. Với các lệnh collector chạy riêng ngoài tác vụ ngày, dùng `python -m research.publish` từ thư mục gốc để công bố nghiên cứu cho snapshot đã tạo.
+
 ## 1. Mở website trên máy
 
 1. Mở thư mục dự án, nhấp đôi **`start.bat`**.
@@ -54,7 +68,7 @@ Chỉ làm phần này khi dùng máy mới hoặc chưa có môi trường `.ve
 
 ### Bước 1 — Chuẩn bị và mở PowerShell
 
-Cần **Python 3.10 trở lên** và tài khoản SSI có quyền truy cập API dữ liệu thị trường. Node.js không bắt buộc để dùng website và collector trên Windows.
+Cần **Python 3.11 trở lên** cho tác vụ ngày có xuất nghiên cứu và tài khoản SSI có quyền truy cập API dữ liệu thị trường. Node.js không bắt buộc để dùng website đã build và collector trên Windows.
 
 Mở thư mục dự án bằng VS Code, chọn **Terminal → New Terminal**, dùng PowerShell. Các lệnh trong tài liệu đều chạy tại thư mục chứa `README.md`, `requirements.txt` và các file `.bat`.
 
@@ -74,7 +88,7 @@ Lệnh đầu chỉ tạo môi trường nếu chưa có:
 
 ```powershell
 if (!(Test-Path .venv\Scripts\python.exe)) { py -m venv .venv }
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-research.txt
 ```
 
 **Kết quả:** cài xong thư viện, terminal trở lại dấu nhắc và không có thông báo lỗi. Các lệnh sau gọi trực tiếp Python trong `.venv`; không cần chạy `Activate.ps1`.
@@ -199,7 +213,7 @@ Lệnh khởi động tác vụ rồi trả về ngay; không có nghĩa là c�
 Unregister-ScheduledTask -TaskName 'ForeignFlowLab-Daily-ForeignFlowLab'
 ```
 
-**Nếu dùng website công khai trên Vercel:** lịch Windows chỉ cập nhật dữ liệu trên máy này. Cần triển khai lại để bản công khai nhận dữ liệu mới; xem [hướng dẫn Vercel](docs/OPERATIONS.md#7-đưa-website-lên-vercel).
+**Nếu dùng website công khai trên Vercel:** bản công khai đọc snapshot và nghiên cứu từ origin HTTPS đã cấu hình. Xem [hướng dẫn Vercel](docs/OPERATIONS.md#7-đưa-website-lên-vercel).
 
 <a id="live"></a>
 

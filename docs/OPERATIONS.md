@@ -113,27 +113,22 @@ Sự kiện doanh nghiệp được truy vấn theo cửa sổ 5 ngày. Chỉ s�
 
 ## 7. Đưa website lên Vercel
 
-Bản Vercel phục vụ các file trong `dist`. Nó không chạy collector SSI hoặc backend live trên máy bạn.
-
-Với Node.js và npm đã cài, chạy tại thư mục dự án:
-
-```powershell
-npx vercel --prod
-```
-
-Đăng nhập tài khoản của bạn khi công cụ yêu cầu. Nếu cần nhập cấu hình:
+`vercel.ts` chạy từ thư mục gốc dự án. Bun cài dependency theo `bun.lock`, npm gọi Vite qua Node.js, rồi script đóng gói web tĩnh vào `build-vercel/`. `/react/` phục vụ dashboard React. `/` và `/live.html` phục vụ các trang cũ trong giai đoạn nghiệm thu.
 
 | Mục | Giá trị |
 |---|---|
+| Root Directory | Gốc repository |
 | Framework | Other |
-| Output directory | `dist` |
-| Build command | Để trống |
+| Node.js | 24.x |
+| Output Directory | `build-vercel` |
+| `FOREIGNFLOW_DATA_ORIGIN` | Origin HTTPS phục vụ `/data.json` và `/research/` cùng thế hệ snapshot |
+| `FOREIGNFLOW_LIVE_ORIGIN` | Origin HTTPS của `/api/live`. Có thể bỏ trống nếu cùng với origin dữ liệu. |
 
-Sau khi cập nhật dữ liệu cục bộ, kiểm tra website trên máy rồi triển khai lại để bản công khai nhận snapshot mới. Lịch Windows hiện chỉ cập nhật bản cục bộ; tự động triển khai lên Vercel cần cấu hình riêng.
+Đặt các origin trong Project Settings hoặc môi trường build. Chỉ nhập URL gốc HTTPS, không có path hoặc thông tin xác thực. Có thể dùng máy chủ Python hiện tại sau một proxy HTTPS hoặc phục vụ dữ liệu tĩnh từ kho đối tượng và chạy Live riêng. Giới hạn proxy của origin vào các đường dẫn công khai cần dùng. Collector, SQLite, backup và khóa SSI chỉ nằm ở máy chủ. Pipeline Vercel lấy dữ liệu qua rewrite, nên không cần đóng gói snapshot 178 MB hoặc tải đối tượng LFS để build web.
 
-Nếu dùng Git, không đưa `.env`, `.venv` hoặc SQLite vào kho mã. Không đặt khóa SSI trong `dist` hay cấu hình Vercel cho bản website tĩnh này. Khách xem website không cần khóa SSI.
+Chạy Preview trước và kiểm tra `/react/`, `/`, `/live.html`, `/data.json`, `/research/manifest.json` và `/api/live`. Đối chiếu SHA-256 snapshot với manifest và kiểm tra API Live trong phiên trước khi chuyển trang chính. Tác vụ ngày cập nhật dữ liệu tại origin, nên cập nhật dữ liệu không yêu cầu build lại frontend.
 
-Để xem live từ xa, cần một backend chạy liên tục và cấu hình truy cập phù hợp; triển khai lại `dist` không tạo ra backend đó.
+Lịch nghỉ giao dịch Live lấy từ các thông báo của sàn trong `collector/trading_calendar.py`. Bổ sung ngày nghỉ thị trường cho năm mới hoặc khi Sở công bố điều chỉnh. Ngày thường chưa được khai báo dùng giờ giao dịch thông thường.
 
 ## 8. Tài liệu tham khảo
 

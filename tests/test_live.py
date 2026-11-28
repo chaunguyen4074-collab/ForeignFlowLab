@@ -74,6 +74,14 @@ class LiveTests(unittest.TestCase):
         self.assertTrue(live.live_connection_window(datetime(2026,11,17,9,0,tzinfo=live.VN)))
         self.assertFalse(live.live_connection_window(datetime(2026,11,21,9,0,tzinfo=live.VN)))
 
+    def test_market_holidays_show_closed_and_skip_the_connection_window(self):
+        store = live.LiveStore([])
+        for day, expected in [(24, False), (25, True), (28, False)]:
+            current = datetime(2026, 11, day, 9, 30, tzinfo=live.VN)
+            with self.subTest(day=day), patch.object(live, 'now', return_value=current):
+                self.assertEqual(store.snapshot()['typical_trading_hours'], expected)
+                self.assertEqual(live.live_connection_window(current), expected)
+
     def test_outside_hours_neither_authenticates_nor_holds_session_lock(self):
         stop=SimpleNamespace(is_set=Mock(side_effect=[False,True]),wait=Mock())
         with patch.object(live,'now',return_value=datetime(2026,11,17,18,30,tzinfo=live.VN)),\

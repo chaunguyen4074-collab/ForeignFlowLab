@@ -13,3 +13,8 @@ collector/daily-sync-result.json
 # Generated collector reports and backups
 /collector/*.json
 /collector/backups/
+/dist/research/
+/UX/foreign-flow-lab/build/
+/UX/foreign-flow-lab/node_modules/
+/build-vercel/
+/collector/daily-*/

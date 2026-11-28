@@ -43,11 +43,17 @@ class DailyTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);(root/'collector').mkdir()
             with patch.object(daily,'ROOT',root),patch.object(daily.time,'sleep') as sleep,patch.object(daily.subprocess,'run',side_effect=[
-                SimpleNamespace(returncode=1),SimpleNamespace(returncode=0),SimpleNamespace(returncode=0)]) as run:
+                SimpleNamespace(returncode=1),SimpleNamespace(returncode=0),SimpleNamespace(returncode=0),
+                SimpleNamespace(returncode=0)]) as run:
                 self.assertEqual(daily.main(),0)
+            sync_args = run.call_args_list[1].args[0]
+            publish_args = run.call_args_list[2].args[0]
+            self.assertEqual(publish_args[1:3], ['-m', 'research.publish'])
+            self.assertEqual(sync_args[sync_args.index('--output') + 1], publish_args[publish_args.index('--snapshot') + 1])
             status=json.loads((root/'collector/daily-status.json').read_text(encoding='utf-8'))
             self.assertEqual(status['attempts'],2)
             self.assertEqual(status['state'],'success')
+            self.assertEqual(status['research_exit_code'], 0)
             self.assertIsNotNone(status['last_success_at'])
             sleep.assert_called_once_with(60)
 
@@ -67,3 +73,18 @@ class DailyTests(unittest.TestCase):
     def test_rejected_credentials_are_not_retried(self):
         self.assertFalse(daily.retryable(1,{'failure_details':[{'status_code':401}]}))
         self.assertTrue(daily.retryable(1,{'failure_details':[{'type':'ConnectError'}]}))
+
+    def test_research_publication_failure_keeps_previous_success(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root/'collector').mkdir()
+            status_path = root/'collector/daily-status.json'
+            status_path.write_text(json.dumps({'last_success_at': 'previous-success'}), encoding='utf-8')
+            with patch.object(daily, 'ROOT', root), patch.object(daily.subprocess, 'run', side_effect=[
+                SimpleNamespace(returncode=0), SimpleNamespace(returncode=1), SimpleNamespace(returncode=0),
+            ]) as run:
+                self.assertEqual(daily.main(), 1)
+            self.assertTrue(run.call_args_list[-1].args[0][1].endswith('audit.py'))
+            status = json.loads(status_path.read_text(encoding='utf-8'))
+            self.assertEqual(status['last_success_at'], 'previous-success')
+            self.assertEqual(status['failure_type'], 'ResearchPublicationFailed')

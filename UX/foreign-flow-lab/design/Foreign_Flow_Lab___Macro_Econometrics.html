@@ -1,0 +1,542 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Foreign Flow Lab — Macro Econometrics</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="d8980f025a44d91f===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'inflow': '#0284C7',
+        'inflow-text': '#006398',
+        'inflow-surface': '#E7F2FF',
+        'on-inflow-surface': '#003351',
+        'outflow': '#D97706',
+        'outflow-text': '#904D00',
+        'outflow-surface': '#FFEDE3',
+        'on-outflow-surface': '#4D2600',
+        'primary': '#0B1C30',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E7F2FF',
+        'on-primary-container': '#003351',
+        'secondary': '#38485D',
+        'on-secondary': '#FFFFFF',
+        'surface': '#F8FAFC',
+        'on-surface': '#0B1C30',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#0B1C30',
+        'surface-subtle': '#F1F5F9',
+        'on-surface-subtle': '#38485D',
+        'on-surface-variant': '#505F76',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'nav-height': '56px',
+        'drawer-width': '420px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-xs': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'drawer-toggle': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'drawer-toggle': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'drawer-toggle': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-inflow-surface selection:text-on-inflow-surface">
+  <div class="min-h-screen flex flex-col bg-surface">
+
+    <!-- Sticky Top Navigation Bar -->
+    <header class="sticky top-0 z-30 h-nav-height bg-surface-card border-b border-outline-variant px-xl flex items-center justify-between gap-lg">
+      <!-- Left: Brand Logo -->
+      <div class="flex items-center gap-md shrink-0">
+        <div class="w-7 h-7 rounded-sm bg-primary text-on-primary flex items-center justify-center" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="9" width="2.5" height="5" rx="0.5" fill="currentColor" opacity="0.6"></rect>
+            <rect x="6.75" y="5" width="2.5" height="9" rx="0.5" fill="#0284C7"></rect>
+            <rect x="11.5" y="2" width="2.5" height="12" rx="0.5" fill="currentColor"></rect>
+          </svg>
+        </div>
+        <div class="flex items-baseline gap-sm">
+          <span class="font-headline text-title-sm text-on-surface tracking-tight" data-design-text-token="title-sm">Foreign Flow Lab</span>
+          <span class="hidden xl:inline font-mono text-mono-xs text-on-surface-variant" data-design-text-token="mono-xs">VN-EQUITY</span>
+        </div>
+      </div>
+
+      <!-- Center: 4 Navigation Tabs -->
+      <nav aria-label="Primary analytics sections" class="hidden md:flex items-center">
+        <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+          <div role="tablist" aria-label="Primary analytics sections" class="inline-flex items-center gap-xs bg-surface-subtle p-xs rounded-sm border border-outline-variant">
+            <button role="tab" id="tab-market-pulse" aria-selected="false" aria-controls="panel-workspace" tabindex="-1" class="nav-tab px-md py-xs rounded-xs text-on-surface-variant hover:text-on-surface font-label text-label-md border border-transparent transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-md">Market Pulse</span>
+            </button>
+            <button role="tab" id="tab-stock-lab" aria-selected="false" aria-controls="panel-workspace" tabindex="-1" class="nav-tab px-md py-xs rounded-xs text-on-surface-variant hover:text-on-surface font-label text-label-md border border-transparent transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-md">Stock Lab</span>
+            </button>
+            <button role="tab" id="tab-macro" aria-selected="true" aria-controls="panel-workspace" tabindex="0" class="nav-tab px-md py-xs rounded-xs bg-surface-card text-on-surface font-label text-label-md border border-outline-variant transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-md">Macro Econometrics</span>
+            </button>
+            <button role="tab" id="tab-research" aria-selected="false" aria-controls="panel-workspace" tabindex="-1" class="nav-tab px-md py-xs rounded-xs text-on-surface-variant hover:text-on-surface font-label text-label-md border border-transparent transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-md">Research &amp; Docs</span>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Right: Last updated badge + LIVE toggle pill with quick HOSE net flow badge -->
+      <div class="flex items-center gap-sm shrink-0">
+        <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="hidden lg:inline-flex items-center gap-xs px-sm py-xs rounded-xs bg-surface-subtle border border-outline-variant text-on-surface-variant font-mono text-mono-xs tabular-nums">
+          <span data-design-text-token="mono-xs">Last updated: 27/11/2026</span>
+        </span>
+
+        <button id="live-toggle-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" aria-pressed="true" class="inline-flex items-center gap-sm pl-md pr-xs py-xs rounded-full border border-outline-variant bg-surface-card text-on-surface hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inflow transition-colors duration-state-change ease-state-change">
+          <span class="inline-flex items-center gap-xs">
+            <span id="live-dot" class="w-2 h-2 rounded-full bg-inflow" aria-hidden="true"></span>
+            <span id="live-label" class="font-mono text-mono-xs text-on-surface tracking-wide" data-design-text-token="mono-xs">LIVE</span>
+          </span>
+          <span data-component-id="badge-inflow" data-component-type="badge" data-component-variant="status" class="inline-flex items-center px-sm py-xs rounded-full bg-inflow-surface text-on-inflow-surface font-mono text-mono-xs tabular-nums">
+            <span data-design-text-token="mono-xs">HOSE +412.8B</span>
+          </span>
+        </button>
+
+        <button id="drawer-reopen-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Expand live market feed drawer" class="hidden items-center justify-center w-8 h-8 rounded-sm border border-outline-variant bg-surface-card text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inflow transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dock_to_left</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Workspace Body: Main Content (Left/Center) + Persistent Right-Side Live Drawer (420px) -->
+    <div class="flex-1 flex flex-col lg:flex-row">
+
+      <!-- Main Content Area (Left/Center): Macro Econometrics -->
+      <main id="panel-workspace" role="tabpanel" aria-labelledby="tab-macro" class="flex-1 p-xl flex flex-col gap-lg min-w-0">
+
+        <!-- Sub-navigation: 4-tab segmented control bar -->
+        <div class="flex flex-wrap items-center justify-between gap-md pb-md border-b border-outline-variant">
+          <div role="tablist" aria-label="Econometric analysis modules" class="inline-flex flex-wrap items-center gap-xs bg-surface-subtle p-xs rounded-sm border border-outline-variant">
+            <button role="tab" aria-selected="true" class="px-md py-xs rounded-xs bg-surface-card border border-outline-variant font-label text-label-sm text-on-surface">
+              <span data-design-text-token="label-sm">Correlation Matrices</span>
+            </button>
+            <button role="tab" aria-selected="false" class="px-md py-xs rounded-xs font-label text-label-sm text-on-surface-variant hover:text-on-surface">
+              <span data-design-text-token="label-sm">Regression &amp; Lag Analysis</span>
+            </button>
+            <button role="tab" aria-selected="false" class="px-md py-xs rounded-xs font-label text-label-sm text-on-surface-variant hover:text-on-surface">
+              <span data-design-text-token="label-sm">Sector &amp; Exchange Comparison</span>
+            </button>
+            <button role="tab" aria-selected="false" class="px-md py-xs rounded-xs font-label text-label-sm text-on-surface-variant hover:text-on-surface">
+              <span data-design-text-token="label-sm">Out-of-Sample Evaluation</span>
+            </button>
+          </div>
+          <span class="font-mono text-mono-xs text-on-surface-variant tabular-nums" data-design-text-token="mono-xs">SAMPLE: 2024–2026 (N=500)</span>
+        </div>
+
+        <!-- Main Content Layout: 2-Column Split (65% Left Data, 35% Right Sticky Interpreter) -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-lg items-start">
+
+          <!-- Left Column (65% -> 8 cols): Heatmaps & Multi-lag Regression Table -->
+          <div class="xl:col-span-8 flex flex-col gap-lg min-w-0">
+
+            <!-- Pearson & Spearman Correlation Heatmaps -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-lg">
+              <!-- Pearson Correlation Heatmap -->
+              <article class="rounded bg-surface-card border border-outline-variant p-lg flex flex-col gap-md">
+                <header class="flex items-center justify-between gap-sm">
+                  <h2 class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Pearson Correlation</h2>
+                  <span class="font-mono text-mono-xs text-on-surface-variant" data-design-text-token="mono-xs">LINEAR (r)</span>
+                </header>
+                <div class="w-full overflow-x-auto">
+                  <table class="w-full border-collapse text-center font-mono text-mono-xs tabular-nums">
+                    <thead>
+                      <tr>
+                        <th class="p-xs text-left text-on-surface-variant"></th>
+                        <th class="p-xs text-on-surface-variant">Flow</th>
+                        <th class="p-xs text-on-surface-variant">VNI</th>
+                        <th class="p-xs text-on-surface-variant">FX</th>
+                        <th class="p-xs text-on-surface-variant">VN10Y</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-outline-variant">
+                      <tr>
+                        <td class="p-xs text-left text-on-surface">Flow</td>
+                        <td class="p-xs bg-primary text-on-primary">1.00</td>
+                        <td class="p-xs bg-inflow-surface text-on-inflow-surface">+0.42</td>
+                        <td class="p-xs bg-outflow-surface text-on-outflow-surface">-0.38</td>
+                        <td class="p-xs bg-outflow-surface text-on-outflow-surface">-0.21</td>
+                      </tr>
+                      <tr>
+                        <td class="p-xs text-left text-on-surface">VNI</td>
+                        <td class="p-xs bg-inflow-surface text-on-inflow-surface">+0.42</td>
+                        <td class="p-xs bg-primary text-on-primary">1.00</td>
+                        <td class="p-xs bg-outflow-surface text-on-outflow-surface">-0.29</td>
+                        <td class="p-xs bg-surface-subtle text-on-surface-variant">-0.14</td>
+                      </tr>
+                      <tr>
+                        <td class="p-xs text-left text-on-surface">FX</td>
+                        <td class="p-xs bg-outflow-surface text-on-outflow-surface">-0.38</td>
+                        <td class="p-xs bg-outflow-surface text-on-outflow-surface">-0.29</td>
+                        <td class="p-xs bg-primary text-on-primary">1.00</td>
+                        <td class="p-xs bg-inflow-surface text-on-inflow-surface">+0.51</td>
+                      </tr>
+                      <tr>
+                        <td class="p-xs text-left text-on-surface">VN10Y</td>
+                        <td class="p-xs bg-outflow-surface text-on-outflow-surface">-0.21</td>
+                        <td class="p-xs bg-surface-subtle text-on-surface-variant">-0.14</td>
+                        <td class="p-xs bg-inflow-surface text-on-inflow-surface">+0.51</td>
+                        <td class="p-xs bg-primary text-on-primary">1.00</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </article>
+
+              <!-- Spearman Correlation Heatmap -->
+              <article class="rounded bg-surface-card border border-outline-variant p-lg flex flex-col gap-md">
+                <header class="flex items-center justify-between gap-sm">
+                  <h2 class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Spearman Correlation</h2>
+                  <span class="font-mono text-mono-xs text-on-surface-variant" data-design-text-token="mono-xs">RANK (ρ)</span>
+                </header>
+                <div class="w-full overflow-x-auto">
+                  <table class="w-full border-collapse text-center font-mono text-mono-xs tabular-nums">
+                    <thead>
+                      <tr>
+                        <th class="p-xs text-left text-on-surface-variant"></th>
+                        <th class="p-xs text-on-surface-variant">Flow</th>
+                        <th class="p-xs text-on-surface-variant">VNI</th>
+                        <th class="p-xs text-on-surface-variant">FX</th>
+                        <th class="p-xs text-on-surface-variant">VN10Y</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-outline-variant">
+                      <tr>
+                        <td class="p-xs text-left text-on-surface">Flow</td>
+                        <td class="p-xs bg-primary text-on-primary">1.00</td>
+                        <td class="p-xs bg-inflow-surface text-on-inflow-surface">+0.39</td>
+                        <td class="p-xs bg-outflow-surface text-on-outflow-surface">-0.34</td>
+                        <td class="p-xs bg-outflow-surface text-on-outflow-surface">-0.18</td>
+                      </tr>
+                      <tr>
+                        <td class="p-xs text-left text-on-surface">VNI</td>
+                        <td class="p-xs bg-inflow-surface text-on-inflow-surface">+0.39</td>
+                        <td class="p-xs bg-primary text-on-primary">1.00</td>
+                        <td class="p-xs bg-outflow-surface text-on-outflow-surface">-0.25</td>
+                        <td class="p-xs bg-surface-subtle text-on-surface-variant">-0.11</td>
+                      </tr>
+                      <tr>
+                        <td class="p-xs text-left text-on-surface">FX</td>
+                        <td class="p-xs bg-outflow-surface text-on-outflow-surface">-0.34</td>
+                        <td class="p-xs bg-outflow-surface text-on-outflow-surface">-0.25</td>
+                        <td class="p-xs bg-primary text-on-primary">1.00</td>
+                        <td class="p-xs bg-inflow-surface text-on-inflow-surface">+0.48</td>
+                      </tr>
+                      <tr>
+                        <td class="p-xs text-left text-on-surface">VN10Y</td>
+                        <td class="p-xs bg-outflow-surface text-on-outflow-surface">-0.18</td>
+                        <td class="p-xs bg-surface-subtle text-on-surface-variant">-0.11</td>
+                        <td class="p-xs bg-inflow-surface text-on-inflow-surface">+0.48</td>
+                        <td class="p-xs bg-primary text-on-primary">1.00</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </article>
+            </div>
+
+            <!-- Multi-Lag OLS & Newey-West HAC Regression Summary Table -->
+            <article class="rounded bg-surface-card border border-outline-variant flex flex-col overflow-hidden">
+              <header class="p-lg border-b border-outline-variant flex flex-wrap items-center justify-between gap-sm">
+                <div class="flex flex-col gap-xs">
+                  <h2 class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Multi-Lag OLS &amp; Newey–West HAC Regression Summary</h2>
+                  <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Market-wide parameters across HOSE, HNX, UPCoM, and major ICB sectors</p>
+                </div>
+                <span class="font-mono text-mono-xs text-on-surface-variant" data-design-text-token="mono-xs">HAC BW = 3</span>
+              </header>
+              <div class="w-full overflow-x-auto">
+                <table class="w-full border-collapse text-left">
+                  <thead class="bg-surface-subtle border-b border-outline-variant">
+                    <tr>
+                      <th scope="col" class="px-md py-sm font-label text-label-sm text-on-surface-variant uppercase tracking-wider"><span data-design-text-token="label-sm">Scope</span></th>
+                      <th scope="col" class="px-sm py-sm font-label text-label-sm text-on-surface-variant uppercase tracking-wider text-right"><span data-design-text-token="label-sm">Lag 0 β</span></th>
+                      <th scope="col" class="px-sm py-sm font-label text-label-sm text-on-surface-variant uppercase tracking-wider text-right"><span data-design-text-token="label-sm">Lag 1 β</span></th>
+                      <th scope="col" class="px-sm py-sm font-label text-label-sm text-on-surface-variant uppercase tracking-wider text-right"><span data-design-text-token="label-sm">Lag 3 β</span></th>
+                      <th scope="col" class="px-sm py-sm font-label text-label-sm text-on-surface-variant uppercase tracking-wider text-right"><span data-design-text-token="label-sm">HAC P</span></th>
+                      <th scope="col" class="px-md py-sm font-label text-label-sm text-on-surface-variant uppercase tracking-wider text-right"><span data-design-text-token="label-sm">Adj. R²</span></th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-outline-variant">
+                    <tr class="hover:bg-surface-subtle">
+                      <td class="px-md py-sm font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">HOSE</td>
+                      <td class="px-sm py-sm text-right font-mono text-mono-sm text-inflow-text tabular-nums" data-design-text-token="mono-sm">+0.418</td>
+                      <td class="px-sm py-sm text-right font-mono text-mono-sm text-inflow-text tabular-nums" data-design-text-token="mono-sm">+0.192</td>
+                      <td class="px-sm py-sm text-right font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">+0.041</td>
+                      <td class="px-sm py-sm text-right font-mono text-mono-sm text-inflow-text tabular-nums" data-design-text-token="mono-sm">0.0021</td>
+                      <td class="px-md py-sm text-right font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">0.176</td>
+                    </tr>
+                    <tr class="hover:bg-surface-subtle">
+                      <td class="px-md py-sm font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">HNX</td>
+                      <td class="px-sm py-sm text-right font-mono text-mono-sm text-inflow-text tabular-nums" data-design-text-token="mono-sm">+0.184</td>
+                      <td class="px-sm py-sm text-right font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">+0.074</td>
+                      <td class="px-sm py-sm text-right font-mono text-mono-sm text-outflow-text tabular-nums" data-design-text-token="mono-sm">-0.018</td>
+                      <td class="px-sm py-sm text-right font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">0.0940</td>
+                      <td class="px-md py-sm text-right font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">0.042</td>
+                    </tr>
+                    <tr class="hover:bg-surface-subtle">
+                      <td class="px-md py-sm font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">UPCoM</td>
+                      <td class="px-sm py-sm text-right font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">+0.096</td>
+                      <td class="px-sm py-sm text-right font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">+0.022</td>
+                      <td class="px-sm py-sm text-right font-mono text-mono-sm text-outflow-text tabular-nums" data-design-text-token="mono-sm">-0.012</td>
+                      <td class="px-sm py-sm text-right font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">0.3410</td>
+                      <td class="px-md py-sm text-right font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">0.014</td>
+                    </tr>
+                    <tr class="hover:bg-surface-subtle">
+                      <td class="px-md py-sm font-body text-body-sm text-on-surface" data-design-text-token="body-sm">ICB · Banking</td>
+                      <td class="px-sm py-sm text-right font-mono text-mono-sm text-inflow-text tabular-nums" data-design-text-token="mono-sm">+0.386</td>
+                      <td class="px-sm py-sm text-right font-mono text-mono-sm text-inflow-text tabular-nums" data-design-text-token="mono-sm">+0.165</td>
+                      <td class="px-sm py-sm text-right font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">+0.029</td>
+                      <td class="px-sm py-sm text-right font-mono text-mono-sm text-inflow-text tabular-nums" data-design-text-token="mono-sm">0.0048</td>
+                      <td class="px-md py-sm text-right font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">0.152</td>
+                    </tr>
+                    <tr class="hover:bg-surface-subtle">
+                      <td class="px-md py-sm font-body text-body-sm text-on-surface" data-design-text-token="body-sm">ICB · Technology</td>
+                      <td class="px-sm py-sm text-right font-mono text-mono-sm text-inflow-text tabular-nums" data-design-text-token="mono-sm">+0.452</td>
+                      <td class="px-sm py-sm text-right font-mono text-mono-sm text-inflow-text tabular-nums" data-design-text-token="mono-sm">+0.214</td>
+                      <td class="px-sm py-sm text-right font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">+0.058</td>
+                      <td class="px-sm py-sm text-right font-mono text-mono-sm text-inflow-text tabular-nums" data-design-text-token="mono-sm">0.0012</td>
+                      <td class="px-md py-sm text-right font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">0.208</td>
+                    </tr>
+                    <tr class="hover:bg-surface-subtle">
+                      <td class="px-md py-sm font-body text-body-sm text-on-surface" data-design-text-token="body-sm">ICB · Real Estate</td>
+                      <td class="px-sm py-sm text-right font-mono text-mono-sm text-inflow-text tabular-nums" data-design-text-token="mono-sm">+0.244</td>
+                      <td class="px-sm py-sm text-right font-mono text-mono-sm text-outflow-text tabular-nums" data-design-text-token="mono-sm">-0.048</td>
+                      <td class="px-sm py-sm text-right font-mono text-mono-sm text-outflow-text tabular-nums" data-design-text-token="mono-sm">-0.082</td>
+                      <td class="px-sm py-sm text-right font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">0.1820</td>
+                      <td class="px-md py-sm text-right font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">0.061</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+
+          <!-- Right Column (35% -> 4 cols): Sticky Statistical Interpreter & Guide -->
+          <aside aria-label="Statistical Interpreter and Guide" class="xl:col-span-4 xl:sticky xl:top-20 rounded bg-surface-card border border-outline-variant p-lg flex flex-col gap-md">
+            <header class="flex items-center justify-between gap-sm pb-sm border-b border-outline-variant">
+              <div class="flex items-center gap-xs">
+                <span class="material-symbols-outlined text-[18px] text-inflow-text" aria-hidden="true">menu_book</span>
+                <h2 class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Interpreter &amp; Guide</h2>
+              </div>
+              <span class="font-mono text-mono-xs text-on-surface-variant" data-design-text-token="mono-xs">VN / EN</span>
+            </header>
+
+            <div class="flex flex-col gap-md">
+              <div class="p-md rounded-sm bg-surface border border-outline-variant flex flex-col gap-xs">
+                <span class="font-label text-label-sm text-inflow-text uppercase tracking-wider" data-design-text-token="label-sm">1. Lag 0 Flow</span>
+                <p class="font-body text-body-sm text-on-surface text-pretty" data-design-text-token="body-sm">
+                  HOSE net foreign inflow shows a moderate positive correlation with VN-Index returns (r = +0.42, ρ = +0.39). Tỷ giá USD/VND (FX) exhibits an inverse relationship (r = -0.38), reflecting capital sensitivity to currency pressure.
+                </p>
+              </div>
+
+              <div class="p-md rounded-sm bg-surface border border-outline-variant flex flex-col gap-xs">
+                <span class="font-label text-label-sm text-on-surface uppercase tracking-wider" data-design-text-token="label-sm">2. Lag Decay (HAC)</span>
+                <p class="font-body text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm">
+                  Using Newey–West HAC standard errors (robust to autocorrelation), predictive impact persists at Lag 1 on HOSE (β = +0.192, p = 0.0021) and Technology (β = +0.214, p = 0.0012), then dissipates by Lag 3.
+                </p>
+              </div>
+
+              <div class="p-md rounded-sm bg-surface border border-outline-variant flex flex-col gap-xs">
+                <span class="font-label text-label-sm text-outflow-text uppercase tracking-wider" data-design-text-token="label-sm">3. Economic Meaning</span>
+                <p class="font-body text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm">
+                  Kết quả phản ánh tác động thanh khoản ngắn hạn (price-pressure hypothesis) tại nhóm vốn hóa lớn (HOSE, Banking, Technology), không hàm ý dự báo lợi suất dài hạn trên HNX hoặc UPCoM.
+                </p>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+      </main>
+
+      <!-- Persistent Right-Side Live Drawer (420px wide, collapsible/pinnable) -->
+      <aside id="live-drawer" aria-label="Live Foreign Flow Feed" class="w-full lg:w-drawer-width shrink-0 min-h-screen bg-surface-card border-t lg:border-t-0 lg:border-l border-outline-variant flex flex-col">
+        <div class="px-lg py-md border-b border-outline-variant flex items-center justify-between gap-md">
+          <div class="flex items-center gap-sm">
+            <span class="w-2 h-2 rounded-full bg-inflow" aria-hidden="true"></span>
+            <h2 class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Live Foreign Tape</h2>
+            <span class="font-mono text-mono-xs text-on-surface-variant tabular-nums" data-design-text-token="mono-xs">14:45:12</span>
+          </div>
+          <div class="flex items-center gap-xs">
+            <button id="drawer-pin-btn" data-component-id="button-icon-pinned" data-component-type="button" data-component-variant="icon" type="button" aria-pressed="true" aria-label="Pin live drawer" class="inline-flex items-center justify-center w-8 h-8 rounded-sm border border-outline-variant bg-surface-subtle text-on-surface hover:bg-surface-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inflow transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">push_pin</span>
+            </button>
+            <button id="drawer-collapse-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Collapse live drawer" class="inline-flex items-center justify-center w-8 h-8 rounded-sm border border-outline-variant bg-surface-card text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inflow transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dock_to_right</span>
+            </button>
+          </div>
+        </div>
+
+        <section class="p-lg border-b border-outline-variant flex flex-col gap-md" aria-label="Real-time foreign trading summary">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">All Exchanges Summary</span>
+            <span class="font-mono text-mono-xs text-on-surface-variant" data-design-text-token="mono-xs">UNIT: B VND</span>
+          </div>
+          <div class="grid grid-cols-3 gap-sm">
+            <div class="p-md rounded-sm bg-surface border border-outline-variant flex flex-col gap-xs">
+              <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Buy Value</span>
+              <span class="font-mono text-mono-md text-inflow-text tabular-nums" data-design-text-token="mono-md">2,184.5</span>
+            </div>
+            <div class="p-md rounded-sm bg-surface border border-outline-variant flex flex-col gap-xs">
+              <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Sell Value</span>
+              <span class="font-mono text-mono-md text-outflow-text tabular-nums" data-design-text-token="mono-md">1,781.2</span>
+            </div>
+            <div class="p-md rounded-sm bg-inflow-surface border border-outline-variant flex flex-col gap-xs">
+              <span class="font-label text-label-sm text-on-inflow-surface" data-design-text-token="label-sm">Net Value</span>
+              <span class="font-mono text-mono-md text-on-inflow-surface tabular-nums" data-design-text-token="mono-md">+403.3</span>
+            </div>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <div class="w-full h-2 rounded-full bg-surface-subtle overflow-hidden flex">
+              <div class="h-full bg-inflow" style="width: 55.1%"></div>
+              <div class="h-full bg-outflow" style="width: 44.9%"></div>
+            </div>
+            <div class="flex items-center justify-between font-mono text-mono-xs text-on-surface-variant tabular-nums">
+              <span data-design-text-token="mono-xs">55.1% Inflow</span>
+              <span data-design-text-token="mono-xs">44.9% Outflow</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="p-lg border-b border-outline-variant flex flex-col gap-md" aria-label="Live exchange breakdown">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Exchange Breakdown</span>
+            <span class="font-mono text-mono-xs text-on-surface-variant" data-design-text-token="mono-xs">NET / BUY / SELL</span>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <div class="px-md py-sm rounded-sm bg-surface border border-outline-variant flex items-center justify-between gap-sm">
+              <div class="flex items-center gap-sm">
+                <span class="w-1.5 h-4 rounded-xs bg-inflow" aria-hidden="true"></span>
+                <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">HOSE</span>
+              </div>
+              <div class="flex items-center gap-md font-mono text-mono-xs tabular-nums">
+                <span class="text-on-surface-variant" data-design-text-token="mono-xs">1,942.0 / 1,529.2</span>
+                <span class="px-sm py-xs rounded-xs bg-inflow-surface text-on-inflow-surface" data-design-text-token="mono-xs">+412.8</span>
+              </div>
+            </div>
+            <div class="px-md py-sm rounded-sm bg-surface border border-outline-variant flex items-center justify-between gap-sm">
+              <div class="flex items-center gap-sm">
+                <span class="w-1.5 h-4 rounded-xs bg-outflow" aria-hidden="true"></span>
+                <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">HNX</span>
+              </div>
+              <div class="flex items-center gap-md font-mono text-mono-xs tabular-nums">
+                <span class="text-on-surface-variant" data-design-text-token="mono-xs">148.6 / 172.7</span>
+                <span class="px-sm py-xs rounded-xs bg-outflow-surface text-on-outflow-surface" data-design-text-token="mono-xs">-24.1</span>
+              </div>
+            </div>
+            <div class="px-md py-sm rounded-sm bg-surface border border-outline-variant flex items-center justify-between gap-sm">
+              <div class="flex items-center gap-sm">
+                <span class="w-1.5 h-4 rounded-xs bg-inflow" aria-hidden="true"></span>
+                <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">UPCoM</span>
+              </div>
+              <div class="flex items-center gap-md font-mono text-mono-xs tabular-nums">
+                <span class="text-on-surface-variant" data-design-text-token="mono-xs">93.9 / 79.3</span>
+                <span class="px-sm py-xs rounded-xs bg-inflow-surface text-on-inflow-surface" data-design-text-token="mono-xs">+14.6</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="flex-1 flex flex-col min-h-0" aria-label="Live foreign ticker flow table">
+          <div class="px-lg py-md flex items-center justify-between border-b border-outline-variant">
+            <span class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Live Ticker Flow</span>
+            <span class="font-mono text-mono-xs text-on-surface-variant tabular-nums" data-design-text-token="mono-xs">TOP 8 ACTIVE</span>
+          </div>
+          <div class="flex-1 overflow-y-auto max-h-[520px]">
+            <table class="w-full border-collapse text-left">
+              <thead class="sticky top-0 bg-surface-subtle border-b border-outline-variant">
+                <tr>
+                  <th scope="col" class="px-lg py-sm font-label text-label-sm text-on-surface-variant uppercase tracking-wider"><span data-design-text-token="label-sm">Ticker</span></th>
+                  <th scope="col" class="px-md py-sm font-label text-label-sm text-on-surface-variant uppercase tracking-wider text-right"><span data-design-text-token="label-sm">Net (B)</span></th>
+                  <th scope="col" class="px-md py-sm font-label text-label-sm text-on-surface-variant uppercase tracking-wider text-right"><span data-design-text-token="label-sm">Vol (K)</span></th>
+                  <th scope="col" class="px-lg py-sm font-label text-label-sm text-on-surface-variant uppercase tracking-wider text-right"><span data-design-text-token="label-sm">Time</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-variant">
+                <tr class="hover:bg-surface-subtle"><td class="px-lg py-sm font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">FPT</td><td class="px-md py-sm text-right font-mono text-mono-sm text-inflow-text tabular-nums" data-design-text-token="mono-sm">+142.6</td><td class="px-md py-sm text-right font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">1,120</td><td class="px-lg py-sm text-right font-mono text-mono-xs text-on-surface-variant tabular-nums" data-design-text-token="mono-xs">14:45:10</td></tr>
+                <tr class="hover:bg-surface-subtle"><td class="px-lg py-sm font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">VCB</td><td class="px-md py-sm text-right font-mono text-mono-sm text-inflow-text tabular-nums" data-design-text-token="mono-sm">+98.4</td><td class="px-md py-sm text-right font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">1,045</td><td class="px-lg py-sm text-right font-mono text-mono-xs text-on-surface-variant tabular-nums" data-design-text-token="mono-xs">14:45:08</td></tr>
+                <tr class="hover:bg-surface-subtle"><td class="px-lg py-sm font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">VHM</td><td class="px-md py-sm text-right font-mono text-mono-sm text-outflow-text tabular-nums" data-design-text-token="mono-sm">-84.3</td><td class="px-md py-sm text-right font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">1,950</td><td class="px-lg py-sm text-right font-mono text-mono-xs text-on-surface-variant tabular-nums" data-design-text-token="mono-xs">14:45:04</td></tr>
+                <tr class="hover:bg-surface-subtle"><td class="px-lg py-sm font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">HPG</td><td class="px-md py-sm text-right font-mono text-mono-sm text-inflow-text tabular-nums" data-design-text-token="mono-sm">+76.2</td><td class="px-md py-sm text-right font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">2,810</td><td class="px-lg py-sm text-right font-mono text-mono-xs text-on-surface-variant tabular-nums" data-design-text-token="mono-xs">14:44:59</td></tr>
+                <tr class="hover:bg-surface-subtle"><td class="px-lg py-sm font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">MWG</td><td class="px-md py-sm text-right font-mono text-mono-sm text-inflow-text tabular-nums" data-design-text-token="mono-sm">+61.5</td><td class="px-md py-sm text-right font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">940</td><td class="px-lg py-sm text-right font-mono text-mono-xs text-on-surface-variant tabular-nums" data-design-text-token="mono-xs">14:44:52</td></tr>
+                <tr class="hover:bg-surface-subtle"><td class="px-lg py-sm font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">SSI</td><td class="px-md py-sm text-right font-mono text-mono-sm text-outflow-text tabular-nums" data-design-text-token="mono-sm">-48.9</td><td class="px-md py-sm text-right font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">1,420</td><td class="px-lg py-sm text-right font-mono text-mono-xs text-on-surface-variant tabular-nums" data-design-text-token="mono-xs">14:44:45</td></tr>
+                <tr class="hover:bg-surface-subtle"><td class="px-lg py-sm font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">TCB</td><td class="px-md py-sm text-right font-mono text-mono-sm text-inflow-text tabular-nums" data-design-text-token="mono-sm">+52.1</td><td class="px-md py-sm text-right font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">2,190</td><td class="px-lg py-sm text-right font-mono text-mono-xs text-on-surface-variant tabular-nums" data-design-text-token="mono-xs">14:44:41</td></tr>
+                <tr class="hover:bg-surface-subtle"><td class="px-lg py-sm font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">PVS</td><td class="px-md py-sm text-right font-mono text-mono-sm text-outflow-text tabular-nums" data-design-text-token="mono-sm">-19.4</td><td class="px-md py-sm text-right font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">510</td><td class="px-lg py-sm text-right font-mono text-mono-xs text-on-surface-variant tabular-nums" data-design-text-token="mono-xs">14:44:36</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+
+</body></html>

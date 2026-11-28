@@ -14,8 +14,10 @@ from urllib.parse import parse_qs, urlsplit
 from zoneinfo import ZoneInfo
 try:
     from session_lock import session_lock
+    from trading_calendar import is_trading_day
 except ModuleNotFoundError:
     from collector.session_lock import session_lock
+    from collector.trading_calendar import is_trading_day
 
 ROOT = Path(__file__).resolve().parents[1]
 VN = ZoneInfo('Asia/Ho_Chi_Minh')
@@ -146,7 +148,7 @@ class LiveStore:
     def snapshot(self, symbol=None):
         current = now()
         minutes = current.hour * 60 + current.minute
-        typical_hours = current.weekday() < 5 and (540 <= minutes <= 690 or 780 <= minutes <= 900)
+        typical_hours = is_trading_day(current.date()) and (540 <= minutes <= 690 or 780 <= minutes <= 900)
         with self.lock:
             rows = [{k:v for k,v in row.items() if not k.startswith('_')} for row in self.rows.values()]
             active = sorted((row for row in self.rows.values() if row.get('_trade_day') == self.session_day
@@ -168,7 +170,7 @@ class LiveStore:
 
 def live_connection_window(current):
     # Includes a pre-open/post-close buffer, but yields SSI before evening jobs.
-    return current.weekday() < 5 and 525 <= current.hour*60+current.minute < 915
+    return is_trading_day(current.date()) and 525 <= current.hour*60+current.minute < 915
 
 
 def stream_worker(store, stop):
@@ -227,6 +229,13 @@ def stream_worker(store, stop):
 
 
 class LiveHandler(SimpleHTTPRequestHandler):
+    def translate_path(self, path):
+        resolved = Path(super().translate_path(path))
+        relative = resolved.relative_to(self.directory)
+        if relative.parts and relative.parts[0] == 'react':
+            return str(ROOT.joinpath('UX', 'foreign-flow-lab', 'build', *relative.parts[1:]))
+        return str(resolved)
+
     def do_GET(self):
         request = urlsplit(self.path)
         if request.path == '/api/live':
@@ -248,6 +257,9 @@ class LiveHandler(SimpleHTTPRequestHandler):
             super().do_GET()
 
     def end_headers(self):
+        path = urlsplit(self.path).path
+        if path in ('/react/', '/react/index.html', '/data.json') or path.startswith('/research/manifest'):
+            self.send_header('Cache-Control', 'no-cache')
         self.send_header('X-Content-Type-Options','nosniff')
         super().end_headers()
 
@@ -298,6 +310,7 @@ def main():
     else:
         store.state = 'offline'
     print(f'Live dashboard: http://127.0.0.1:{args.port}/live.html',flush=True)
+    print(f'React dashboard: http://127.0.0.1:{args.port}/react/',flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
