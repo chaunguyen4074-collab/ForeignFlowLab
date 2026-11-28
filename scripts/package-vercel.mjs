@@ -1,4 +1,4 @@
-import { copyFileSync, cpSync, existsSync, mkdirSync, realpathSync, rmSync, statSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, realpathSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -15,4 +15,16 @@ if (existsSync(output)) {
 }
 mkdirSync(output);
 for (const file of legacy) copyFileSync(join(root, 'dist', file), join(output, file));
-cpSync(react, join(output, 'react'), { recursive: true });
+
+function copyBuild(source, target) {
+  mkdirSync(target);
+  for (const entry of readdirSync(source, { withFileTypes: true })) {
+    const input = join(source, entry.name);
+    const destination = join(target, entry.name);
+    if (entry.isDirectory()) copyBuild(input, destination);
+    else if (entry.isFile()) copyFileSync(input, destination);
+    else throw new Error(`Unexpected entry in the React build: ${input}`);
+  }
+}
+
+copyBuild(react, join(output, 'react'));
