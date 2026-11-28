@@ -90,7 +90,8 @@ export const MacroEconometricsView: React.FC<MacroEconometricsViewProps> = ({
 }) => {
   const t = UI_COPY[lang].macro;
   const { minDate, maxDate } = history.bounds;
-  const [range, setRange] = useState(() => ({ from: minDate, through: maxDate }));
+  const [customRange, setRange] = useState<{ from: string; through: string } | null>(null);
+  const range = useMemo(() => customRange ?? { from: minDate, through: maxDate }, [customRange, minDate, maxDate]);
   const { from, through } = range;
   const observedFlows = useMemo(() => activeSubTab === 'comparison' ? history.groupFlowsForRange(from, through) : new Map(),
     [activeSubTab, history, from, through]);
@@ -397,7 +398,10 @@ export const MacroEconometricsView: React.FC<MacroEconometricsViewProps> = ({
                 <input type="date" min={minDate} max={maxDate} value={from}
                   onChange={({ currentTarget }) => {
                     const next = currentTarget.value;
-                    if (next && currentTarget.validity.valid) setRange(previous => ({ from: next, through: next > previous.through ? next : previous.through }));
+                    if (next && currentTarget.validity.valid) setRange(current => {
+                      const previous = current ?? range;
+                      return { from: next, through: next > previous.through ? next : previous.through };
+                    });
                   }}
                   className="bg-surface-card rounded-[4px] border border-outline-variant px-1.5 py-0.5 text-on-surface tabular-nums" />
               </label>
@@ -406,11 +410,14 @@ export const MacroEconometricsView: React.FC<MacroEconometricsViewProps> = ({
                 <input type="date" min={minDate} max={maxDate} value={through}
                   onChange={({ currentTarget }) => {
                     const next = currentTarget.value;
-                    if (next && currentTarget.validity.valid) setRange(previous => ({ from: next < previous.from ? next : previous.from, through: next }));
+                    if (next && currentTarget.validity.valid) setRange(current => {
+                      const previous = current ?? range;
+                      return { from: next < previous.from ? next : previous.from, through: next };
+                    });
                   }}
                   className="bg-surface-card rounded-[4px] border border-outline-variant px-1.5 py-0.5 text-on-surface tabular-nums" />
               </label>
-              <button type="button" onClick={() => setRange({ from: minDate, through: maxDate })}
+              <button type="button" onClick={() => setRange(null)}
                 className="rounded-[4px] bg-surface-card border border-outline-variant px-2 py-1 text-inflow-text hover:text-on-surface">
                 {lang === 'vi' ? 'Toàn kỳ' : 'Full period'}
               </button>

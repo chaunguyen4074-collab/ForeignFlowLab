@@ -20,16 +20,18 @@ import { createUxHistory } from './services/uxHistory';
 import { periodLabel } from './services/dashboardData';
 
 const VALID_TABS: PrimaryTab[] = ['market-pulse', 'stock-lab', 'macro', 'live-tape', 'research'];
+const DEFAULT_TAB = 'market-pulse';
 
 function getTabFromHash(): PrimaryTab {
   const hash = window.location.hash.replace(/^#\/?/, '') as PrimaryTab;
-  return VALID_TABS.includes(hash) ? hash : 'macro';
+  return VALID_TABS.includes(hash) ? hash : DEFAULT_TAB;
 }
 
 export default function App() {
   const [assessmentTicker] = useState(() => new URLSearchParams(window.location.search).get('assessment')?.trim().toUpperCase());
   const [activeTab, setActiveTab] = useState<PrimaryTab>(() => getTabFromHash());
-  const [lastMainTab, setLastMainTab] = useState<Exclude<PrimaryTab, 'live-tape'>>('macro');
+  const [lastMainTab, setLastMainTab] = useState<Exclude<PrimaryTab, 'live-tape'>>(() =>
+    activeTab === 'live-tape' ? DEFAULT_TAB : activeTab);
   const [macroSubTab, setMacroSubTab] = useState<MacroSubTab>(() =>
     new URLSearchParams(window.location.search).get('macro') === 'out-of-sample' ? 'out-of-sample' : 'comparison');
   const [exchangeFilter, setExchangeFilter] = useState<ExchangeFilter>('ALL');
@@ -194,7 +196,7 @@ export default function App() {
           )}
 
           {activeTab === 'research' && (
-            <ResearchDocsView lang={lang} manifest={research.manifest} />
+            <ResearchDocsView lang={lang} data={data} research={research} />
           )}
         </main>
 

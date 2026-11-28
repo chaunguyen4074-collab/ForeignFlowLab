@@ -232,8 +232,11 @@ class LiveHandler(SimpleHTTPRequestHandler):
     def translate_path(self, path):
         resolved = Path(super().translate_path(path))
         relative = resolved.relative_to(self.directory)
+        frontend = ROOT / 'UX/foreign-flow-lab/build'
+        if relative in (Path('.'), Path('index.html')):
+            return str(frontend / 'index.html')
         if relative.parts and relative.parts[0] == 'react':
-            return str(ROOT.joinpath('UX', 'foreign-flow-lab', 'build', *relative.parts[1:]))
+            return str(frontend.joinpath(*relative.parts[1:]))
         return str(resolved)
 
     def do_GET(self):
@@ -258,7 +261,7 @@ class LiveHandler(SimpleHTTPRequestHandler):
 
     def end_headers(self):
         path = urlsplit(self.path).path
-        if path in ('/react/', '/react/index.html', '/data.json') or path.startswith('/research/manifest'):
+        if path in ('/', '/index.html', '/react', '/react/', '/react/index.html', '/data.json') or path.startswith('/research/manifest'):
             self.send_header('Cache-Control', 'no-cache')
         self.send_header('X-Content-Type-Options','nosniff')
         super().end_headers()
@@ -310,7 +313,7 @@ def main():
     else:
         store.state = 'offline'
     print(f'Live dashboard: http://127.0.0.1:{args.port}/live.html',flush=True)
-    print(f'React dashboard: http://127.0.0.1:{args.port}/react/',flush=True)
+    print(f'React dashboard: http://127.0.0.1:{args.port}/',flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

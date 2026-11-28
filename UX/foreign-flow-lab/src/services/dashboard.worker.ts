@@ -1,6 +1,6 @@
 import { adaptHistoricalSnapshot } from './historicalAdapter';
 import { createResearchSnapshotIdentity } from './researchAdapter';
-import type { DashboardData, DashboardMessage, DashboardRow } from './dashboardData';
+import { snapshotRevision, type DashboardData, type DashboardMessage, type DashboardRow } from './dashboardData';
 
 async function load() {
   const response = await fetch('/data.json', { cache: 'no-cache' });
@@ -35,7 +35,7 @@ async function load() {
       };
     }),
   };
-  postMessage({ data } satisfies DashboardMessage);
+  postMessage({ data, revision: snapshotRevision(response.headers) } satisfies DashboardMessage);
 }
 
 void load().catch(error => postMessage({

@@ -2,6 +2,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { Calendar } from 'lucide-react';
 import { UILang, UI_COPY } from '../data/i18n';
 import type { ExchangeFilter } from '../data/marketData';
+import { macroReference } from '../data/macroReference';
 import { fixed, formatSigned, observedSum, type UxHistory } from '../services/uxHistory';
 
 interface MarketPulseViewProps {
@@ -13,6 +14,7 @@ interface MarketPulseViewProps {
 }
 
 type TimeframePreset = '1M' | '3M' | '6M' | '1Y' | 'ALL' | 'CUSTOM';
+const presetMonths = { '1M': 1, '3M': 3, '6M': 6, '1Y': 12 };
 
 function subtractMonths(isoDate: string, months: number, minimum: string): string {
   const [y, m, d] = isoDate.split('-').map(Number);
@@ -40,10 +42,13 @@ export const MarketPulseView: React.FC<MarketPulseViewProps> = ({
   const MARKET_PULSE_SESSIONS = history.market;
   const { minDate: MIN_SESSION_DATE, maxDate: MAX_SESSION_DATE } = history.bounds;
   const [timeframePreset, setTimeframePreset] = useState<TimeframePreset>('3M');
-  const [startDate, setStartDate] = useState<string>(() =>
-    subtractMonths(MAX_SESSION_DATE, 3, MIN_SESSION_DATE)
-  );
-  const [endDate, setEndDate] = useState<string>(MAX_SESSION_DATE);
+  const [customStart, setStartDate] = useState('');
+  const [customEnd, setEndDate] = useState('');
+  const startDate = timeframePreset === 'CUSTOM' ? customStart : timeframePreset === 'ALL' ? MIN_SESSION_DATE
+    : subtractMonths(MAX_SESSION_DATE, presetMonths[timeframePreset], MIN_SESSION_DATE);
+  const endDate = timeframePreset === 'CUSTOM' ? customEnd : MAX_SESSION_DATE;
+  const reference = macroReference.date <= endDate ? macroReference : null;
+  const numberLocale = lang === 'vi' ? 'vi-VN' : 'en-US';
   const [sectorSortMode, setSectorSortMode] = useState<'turnover' | 'absNet'>('turnover');
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const startInputRef = useRef<HTMLInputElement>(null);
@@ -51,12 +56,6 @@ export const MarketPulseView: React.FC<MarketPulseViewProps> = ({
   const handleSelectPreset = (preset: Exclude<TimeframePreset, 'CUSTOM'>) => {
     setTimeframePreset(preset);
     setHoveredIdx(null);
-    setEndDate(MAX_SESSION_DATE);
-    if (preset === '1M') setStartDate(subtractMonths(MAX_SESSION_DATE, 1, MIN_SESSION_DATE));
-    else if (preset === '3M') setStartDate(subtractMonths(MAX_SESSION_DATE, 3, MIN_SESSION_DATE));
-    else if (preset === '6M') setStartDate(subtractMonths(MAX_SESSION_DATE, 6, MIN_SESSION_DATE));
-    else if (preset === '1Y') setStartDate(subtractMonths(MAX_SESSION_DATE, 12, MIN_SESSION_DATE));
-    else setStartDate(MIN_SESSION_DATE);
   };
 
   const handleStartDateChange = (nextStart: string) => {
@@ -70,9 +69,7 @@ export const MarketPulseView: React.FC<MarketPulseViewProps> = ({
     setTimeframePreset('CUSTOM');
     setHoveredIdx(null);
     setStartDate(clampedStart);
-    if (clampedStart > endDate) {
-      setEndDate(clampedStart);
-    }
+    setEndDate(clampedStart > endDate ? clampedStart : endDate);
   };
 
   const handleEndDateChange = (nextEnd: string) => {
@@ -86,9 +83,7 @@ export const MarketPulseView: React.FC<MarketPulseViewProps> = ({
     setTimeframePreset('CUSTOM');
     setHoveredIdx(null);
     setEndDate(clampedEnd);
-    if (clampedEnd < startDate) {
-      setStartDate(clampedEnd);
-    }
+    setStartDate(clampedEnd < startDate ? clampedEnd : startDate);
   };
 
   const sessions = useMemo(() => {
@@ -300,12 +295,23 @@ export const MarketPulseView: React.FC<MarketPulseViewProps> = ({
 
         <div className="rounded bg-surface-card border border-outline-variant p-3.5 flex flex-col gap-1">
           <span className="text-[11px] font-medium text-on-surface-variant truncate">{t.fxAndBond}</span>
-          <span className="font-mono text-[18px] font-semibold text-on-surface tabular-nums">
-            {latest ? fixed(latest.fxRate, 0) : '--'}
-          </span>
-          <span className="font-mono text-[11px] text-on-surface-variant tabular-nums">
-            VN10Y: {latest && Number.isFinite(latest.vn10y) ? `${fixed(latest.vn10y, 2)}%` : '—'}
-          </span>
+          {reference ? <>
+            <span className="font-mono text-[18px] font-semibold text-on-surface tabular-nums">
+              {reference.usdVnd.value.toLocaleString(numberLocale)} <span className="text-[11px] font-normal">VND/USD</span>
+            </span>
+            <span className="font-mono text-[11px] text-on-surface-variant tabular-nums">
+              VN10Y: {reference.vn10y.value.toLocaleString(numberLocale, { minimumFractionDigits: 3, maximumFractionDigits: 3 })}%{lang === 'vi' ? '/năm' : ' p.a.'}
+            </span>
+            <span className="text-[11px] text-on-surface-variant">
+              <a href={reference.usdVnd.source} className="text-inflow-text underline" target="_blank" rel="noreferrer">
+                {lang === 'vi' ? 'Tỷ giá trung tâm NHNN' : 'SBV central rate'}
+              </a>{' · '}
+              <a href={reference.vn10y.source} className="text-inflow-text underline" target="_blank" rel="noreferrer">HNX par yield</a>{' · '}
+              <time dateTime={reference.date}>{lang === 'vi' ? reference.date.split('-').reverse().join('/') : reference.date}</time>
+            </span>
+          </> : <span className="text-[12px] text-on-surface-variant">
+            {lang === 'vi' ? 'Chưa có số liệu tham chiếu đến ngày đã chọn.' : 'No reference observations through the selected date.'}
+          </span>}
         </div>
       </div>
 

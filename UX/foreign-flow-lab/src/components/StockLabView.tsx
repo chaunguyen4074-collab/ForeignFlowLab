@@ -83,10 +83,12 @@ export const StockLabView: React.FC<StockLabViewProps> = ({
   const [analysisMode, setAnalysisMode] = useState<AnalysisMode>(() =>
     new URLSearchParams(window.location.search).get('mode') === 'top-n' ? 'top-n' : 'tickers');
   const [metricView, setMetricView] = useState<MultiMetricView>('cumFlow');
-  const [dateRange, setDateRange] = useState<{ startDate: string; endDate: string }>({
-    startDate: TRADING_DATE_BOUNDS.defaultStartDate,
+  const [customRange, setDateRange] = useState<{ startDate: string; endDate: string } | null>(null);
+  const [fullRange, setFullRange] = useState(false);
+  const dateRange = useMemo(() => customRange ?? {
+    startDate: fullRange ? TRADING_DATE_BOUNDS.minDate : TRADING_DATE_BOUNDS.defaultStartDate,
     endDate: TRADING_DATE_BOUNDS.maxDate,
-  });
+  }, [customRange, fullRange, TRADING_DATE_BOUNDS]);
   const topCohorts = useMemo(() => history.listedCapCohorts(dateRange.startDate, dateRange.endDate),
     [history, dateRange.startDate, dateRange.endDate]);
   const [ledgerScope, setLedgerScope] = useState<'all' | 'single'>('all');
@@ -366,7 +368,8 @@ export const StockLabView: React.FC<StockLabViewProps> = ({
         ? TRADING_DATE_BOUNDS.maxDate
         : rawVal;
 
-    setDateRange((prev) => {
+    setDateRange((current) => {
+      const prev = current ?? dateRange;
       if (field === 'startDate') {
         return {
           startDate: clamped,
@@ -382,10 +385,8 @@ export const StockLabView: React.FC<StockLabViewProps> = ({
   };
 
   const resetFullDateRange = () => {
-    setDateRange({
-      startDate: TRADING_DATE_BOUNDS.minDate,
-      endDate: TRADING_DATE_BOUNDS.maxDate,
-    });
+    setFullRange(true);
+    setDateRange(null);
     setHoveredIdx(null);
   };
 

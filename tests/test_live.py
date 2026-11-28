@@ -47,6 +47,18 @@ class LiveTests(unittest.TestCase):
             thread.assert_called_once()
             thread.return_value.start.assert_called_once()
 
+    def test_react_entry_and_data_routes_use_separate_roots(self):
+        handler = live.LiveHandler.__new__(live.LiveHandler)
+        handler.directory = str(live.ROOT / 'dist')
+        frontend = live.ROOT / 'UX/foreign-flow-lab/build'
+        for route in ('/', '/index.html', '/react/index.html'):
+            with self.subTest(route=route):
+                self.assertEqual(Path(handler.translate_path(route)), frontend / 'index.html')
+        self.assertEqual(Path(handler.translate_path('/react/assets/app.js')), frontend / 'assets/app.js')
+        for route in ('/data.json', '/research/manifest.json', '/live.html'):
+            with self.subTest(route=route):
+                self.assertEqual(Path(handler.translate_path(route)), live.ROOT / 'dist' / route[1:])
+
     def test_live_api_serves_static_page_and_only_allows_known_local_origin(self):
         handler=partial(live.LiveHandler,directory=str(Path(__file__).resolve().parents[1]/'dist'))
         server=ThreadingHTTPServer(('127.0.0.1',0),handler)

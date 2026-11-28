@@ -24,6 +24,7 @@ export const config = {
     { source: '/api/live', destination: `${live}/api/live` },
   ],
   headers: [
+    { source: '/', headers: [{ key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' }] },
     { source: '/data.json', headers: [{ key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' }] },
     { source: '/research/manifest.json', headers: [{ key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' }] },
     { source: '/api/live', headers: [{ key: 'Cache-Control', value: 'no-store' }] },

@@ -23,7 +23,14 @@ export type DashboardRow = readonly [
   corporateEvent?: NormalizedDailyRow['corporateEvent'],
 ];
 
-export type DashboardMessage = { data: DashboardData } | { error: string };
+export type DashboardMessage = { data: DashboardData; revision?: string } | { error: string };
+
+export function snapshotRevision(headers: Headers) {
+  const etag = headers.get('ETag');
+  if (etag) return `etag:${etag}`;
+  const modified = headers.get('Last-Modified');
+  return modified ? `modified:${modified}` : undefined;
+}
 export const boards: readonly HistoricalBoard[] = ['HOSE', 'HNX', 'UPCOM'];
 export const boardLabel = (board: string) => board === 'UPCOM' ? 'UPCoM' : board;
 export const periodLabel = (date: string | null | undefined) => date ? date.split('-').reverse().join('/') : '—';

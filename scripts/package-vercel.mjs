@@ -5,8 +5,7 @@ import { fileURLToPath } from 'node:url';
 const root = realpathSync(fileURLToPath(new URL('../', import.meta.url)));
 const output = join(root, 'build-vercel');
 const react = join(root, 'UX', 'foreign-flow-lab', 'build');
-const legacy = ['index.html', 'app.js', 'analytics.js', 'demo.js', 'interface.css', 'style.css', 'refresh.js',
-  'live.html', 'live.css', 'live.js', 'live-connection.js'];
+const liveFiles = ['live.html', 'live.css', 'live.js', 'live-connection.js', 'style.css', 'interface.css'];
 
 if (!statSync(join(react, 'index.html')).isFile()) throw new Error('Build React before packaging Vercel.');
 if (existsSync(output)) {
@@ -14,7 +13,8 @@ if (existsSync(output)) {
   rmSync(output, { recursive: true });
 }
 mkdirSync(output);
-for (const file of legacy) copyFileSync(join(root, 'dist', file), join(output, file));
+for (const file of liveFiles) copyFileSync(join(root, 'dist', file), join(output, file));
+copyFileSync(join(react, 'index.html'), join(output, 'index.html'));
 
 function copyBuild(source, target) {
   mkdirSync(target);

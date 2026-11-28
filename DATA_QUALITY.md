@@ -1,6 +1,6 @@
 # Báo cáo độ phủ dữ liệu SSI
 
-Cập nhật: 2026-11-27T22:26:56.382809+07:00. Khoảng dữ liệu: 2025-11-03 – 2026-11-27.
+Cập nhật: 2026-11-28T20:42:04.264092+07:00. Khoảng dữ liệu: 2025-11-03 – 2026-11-27.
 
 - 244,277 bản ghi; 1,465/1,520 mã có dữ liệu.
 - 266 ngày có dữ liệu được quan sát; 389 mã có bản ghi ở tất cả các ngày này.
