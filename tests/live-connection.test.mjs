@@ -40,5 +40,6 @@ test('dashboard live link remains on the reachable current website',()=>{
     assert.ok(!source.includes('3001/live.html'));
     const page=fs.readFileSync(new URL('../dist/live.html',import.meta.url),'utf8');
     assert.ok(page.includes('id="live-setup"'));
-    assert.ok(page.includes('start-live.bat'));
+    assert.ok(page.includes('start.bat'));
+    assert.ok(page.includes('href="index.html#/live-tape"'));
 });
