@@ -201,51 +201,17 @@ Windows Task Scheduler chạy lúc **18:30 và 20:30 giờ Việt Nam** khi máy
 
 ## Cấu trúc dự án
 
-```text
-ForeignFlowLab/
-├── .vscode/                          # Thiết lập VS Code dùng chung trong repo
-├── build-vercel/                     # Gói web tĩnh sinh khi đóng gói cho Vercel
-│   └── react/
-│       └── assets/                    # JavaScript, CSS và tài nguyên đã build
-│           └── aistudio/              # Hình ảnh đi kèm gói Vercel
-├── collector/                        # Đồng bộ SSI, kiểm tra dữ liệu, phục vụ Live và xuất lên Pages
-├── deploy/
-│   └── static/                       # Hướng dẫn xuất bản dữ liệu lên Cloudflare Pages
-├── design-preview/                   # Máy chủ và lệnh mở bản xem trước thiết kế
-│   └── site/                          # HTML, CSS và JavaScript của bản xem trước
-├── dist/                             # Snapshot SSI qua Git LFS và tài nguyên web tĩnh
-│   └── research/                      # Manifest và kết quả sinh theo từng snapshot
-│       └── <phiên-bản>/
-│           ├── groups/                # Kết quả theo sàn và ngành
-│           └── stocks/                # Kết quả theo mã cổ phiếu
-├── docs/                             # Phương pháp nghiên cứu, vận hành và triển khai
-├── research/                         # Tính toán và xuất bản kết quả nghiên cứu
-│   ├── data/                          # Đọc SQLite và xác minh snapshot
-│   └── finance/                       # Lợi suất, dòng tiền, hồi quy HAC và kiểm định T+1
-├── scripts/                          # Đóng gói bản triển khai Vercel
-├── tests/                            # Kiểm thử Python, JavaScript và dữ liệu tham chiếu
-└── UX/
-    └── foreign-flow-lab/              # Ứng dụng React, TypeScript và Vite
-        ├── build/                     # Bản build React sinh cục bộ
-        │   └── assets/                # Tài nguyên đầu ra của Vite
-        │       └── aistudio/          # Hình ảnh sao chép từ public/
-        ├── design/                    # Bản thiết kế và tài liệu thiết kế gốc
-        ├── node_modules/              # Thư viện frontend sinh khi cài đặt
-        ├── public/
-        │   └── assets/
-        │       └── aistudio/          # Tài nguyên hình ảnh tĩnh
-        ├── src/
-        │   ├── data-access/           # Web Worker, adapter và kết nối API
-        │   │   └── contracts/         # Kiểu dữ liệu lịch sử và nghiên cứu
-        │   ├── demo/                 # Dữ liệu mẫu của bản thiết kế
-        │   ├── finance/              # Tính toán và tổng hợp chỉ số cho giao diện
-        │   └── ui/                   # Màn hình, điều hướng, bản dịch và kiểu giao diện
-        │       ├── components/       # Thành phần giao diện và biểu đồ
-        │       └── hooks/             # Nạp dữ liệu và quản lý trạng thái
-        └── tests/                     # Kiểm thử TypeScript của frontend
-```
-
-Các thư mục sinh khi cài đặt, build hoặc cập nhật dữ liệu xuất hiện sau khi chạy bước tương ứng. Các lệnh chính ở gốc repo gồm `start.bat` để mở dashboard, `update-data.bat` để đồng bộ dữ liệu và `install-daily-update.ps1` để đặt lịch. `vercel.ts` cấu hình bản web công khai, còn `research/publish.py` tạo manifest và các tệp kết quả.
+| Thư mục | Công dụng |
+| --- | --- |
+| `collector/` | Lấy và kiểm tra dữ liệu SSI, lưu lịch sử vào SQLite, phục vụ Live cục bộ và xuất dữ liệu lên Cloudflare Pages. |
+| `research/` | Tính lợi suất, tương quan, hồi quy HAC và kiểm định ngoài mẫu T+1. Xuất kết quả theo mã, sàn và ngành. |
+| `UX/foreign-flow-lab/` | Chứa ứng dụng React, gồm các màn hình dashboard, biểu đồ và phần đọc dữ liệu lịch sử, nghiên cứu, Live. |
+| `dist/` | Chứa snapshot SSI, tài nguyên web tĩnh và kết quả nghiên cứu được tạo khi cập nhật dữ liệu. |
+| `design-preview/` | Chạy bản xem trước thiết kế giao diện độc lập trên máy. |
+| `tests/` | Chứa kiểm thử Python, JavaScript và dữ liệu tham chiếu để đối chiếu kết quả tính toán. |
+| `docs/` | Giải thích phương pháp nghiên cứu và hướng dẫn vận hành, xử lý lỗi, triển khai. |
+| `deploy/static/` | Hướng dẫn cấu hình và xuất bản dữ liệu lên Cloudflare Pages. |
+| `scripts/` | Đóng gói bản build React và tài nguyên web tĩnh để triển khai lên Vercel. |
 
 ## Cấu trúc dữ liệu
 
