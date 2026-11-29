@@ -1,5 +1,7 @@
 # ForeignFlowLab
 
+**[Mở bản web công khai trên Vercel](https://foreign-flow-lab.vercel.app/)**
+
 ## Mô tả dự án
 
 ForeignFlowLab giúp theo dõi khối ngoại mua ròng hay bán ròng trên **HOSE, HNX và UPCoM**, dòng tiền tập trung ở nhóm nào và biến động ra sao cùng lợi suất cổ phiếu. Bạn có thể bắt đầu từ toàn thị trường, sau đó thu hẹp theo sàn, ngành ICB, mã cổ phiếu và khoảng thời gian.
@@ -8,13 +10,32 @@ Phần **Nghiên cứu vĩ mô** dùng tương quan và hồi quy theo độ tr�
 
 Backend Python thu thập dữ liệu qua **SSI FastConnect**, lưu lịch sử vào SQLite rồi xuất snapshot và kết quả nghiên cứu tương ứng. Dashboard React, TypeScript và Vite đọc các tệp đã xuất cho phân tích lịch sử và dùng backend SSI để cập nhật màn hình **Live** trong phiên.
 
+## Bản web công khai trên Vercel
+
+Mở đường dẫn ở đầu README để xem **Tổng quan**, **Phân tích mã**, **Nghiên cứu vĩ mô** và **Tài liệu & Dữ liệu** bằng bản dữ liệu lịch sử đã công bố. Người xem chỉ cần trình duyệt.
+
+1. **Máy Windows thu thập và tính toán.** Tác vụ cập nhật lấy dữ liệu từ SSI FastConnect, lưu vào SQLite, rồi tạo snapshot và kết quả nghiên cứu tương ứng. Khi đã cấu hình Cloudflare Pages, tác vụ xuất bản bộ dữ liệu sau khi cập nhật thành công. Khóa SSI và SQLite được lưu trên máy chạy collector.
+2. **Vercel phục vụ giao diện React.** Theo cấu hình trong [`vercel.ts`](vercel.ts), yêu cầu `/data.json` được chuyển đến snapshot gzip trên Cloudflare Pages. Các yêu cầu `/research/…` lấy manifest và kết quả phân tích từ cùng nguồn. Dashboard kiểm tra mã SHA-256 trong manifest để xác định nghiên cứu có khớp snapshot đang mở hay không.
+3. **Cloudflare Pages giữ bộ dữ liệu đã công bố gần nhất.** Website vẫn xem được lịch sử và nghiên cứu khi máy chạy collector tắt. Ngày cập nhật trên dashboard cho biết phiên mới nhất trong snapshot. Các lần cập nhật dữ liệu chỉ cần xuất bản lên Pages. Triển khai lại Vercel khi thay đổi giao diện hoặc cấu hình Vercel.
+
+**Live trên bản web công khai đang tắt.** `/api/live` trả trạng thái `disabled`. Để xem dữ liệu SSI trực tiếp, cấu hình quyền streaming, chạy `start.bat` và mở **LIVE** trong phiên giao dịch theo [bước 6](#6-mở-foreignflowlab).
+
+Xem [hướng dẫn triển khai Vercel](docs/OPERATIONS.md#7-đưa-website-lên-vercel) và [cách xuất bản dữ liệu lên Cloudflare Pages](deploy/static/README.md).
+
 ## Chọn cách chạy
 
 | Mục đích | Các bước cần làm |
 | --- | --- |
-| Xem giao diện và dữ liệu lịch sử có sẵn | Làm bước 1–3, rồi mở bằng `npm.cmd start`. Cần snapshot tải qua Git LFS hoặc bản snapshot đã được cung cấp. |
+| Xem bản web công khai | Mở [ForeignFlowLab trên Vercel](https://foreign-flow-lab.vercel.app/) để xem lịch sử và nghiên cứu đã công bố. |
+| Xem giao diện và dữ liệu lịch sử có sẵn | Làm bước 1–3, rồi mở bằng `npm.cmd start`. Cần snapshot tải qua Git LFS hoặc bản snapshot đã được cung cấp. Có thể xem kết quả nghiên cứu nếu đi kèm thư mục `dist/research/` khớp snapshot. |
 | Chạy đầy đủ với dữ liệu cập nhật, nghiên cứu và Live | Làm bước 1–6. Cần môi trường Python và tài khoản SSI FastConnect có quyền lấy dữ liệu lịch sử và nhận dữ liệu trực tuyến. |
 | Đưa web lên mạng | Làm theo [hướng dẫn Vercel và origin dữ liệu](docs/OPERATIONS.md#7-đưa-website-lên-vercel). |
+
+- [Cài đặt trên Windows](#1-cài-công-cụ-trên-windows)
+- [Cấu hình SSI FastConnect](#4-cài-backend-và-cấu-hình-ssi)
+- [Chạy chương trình](#6-mở-foreignflowlab)
+- [Cấu trúc dữ liệu](#cấu-trúc-dữ-liệu)
+- [Giới hạn đã biết](#giới-hạn-đã-biết)
 
 ## 1. Cài công cụ trên Windows
 
@@ -97,7 +118,7 @@ notepad .env
 | `SSI_API_KEY` | API key dùng để xác thực FastConnect |
 | `SSI_API_SECRET` | API secret tương ứng với key |
 
-Lưu tệp ở gốc dự án với đúng tên `.env`. Giữ các giá trị này trên máy chủ chạy Python. Chúng cần thiết cho collector và kết nối Live.
+Lưu tệp ở gốc dự án với đúng tên `.env`. Git bỏ qua tệp này theo `.gitignore`. Giữ các giá trị SSI trên máy chạy Python và để trống các giá trị trong `.env.example` khi chia sẻ mã nguồn. Collector cần quyền dữ liệu lịch sử. Màn hình Live cần quyền streaming SSI FastConnect.
 
 ## 5. Nạp dữ liệu và công bố nghiên cứu lần đầu
 
@@ -148,6 +169,12 @@ Giữ cửa sổ máy chủ mở và vào [http://127.0.0.1:3000/](http://127.0.
 
 Dừng máy chủ bằng `Ctrl+C` trong cửa sổ chạy web. Lần sau chỉ cần mở lại `start.bat`.
 
+Để kiểm tra giao diện bằng backend Python và snapshot có sẵn trong khi SSI ngắt kết nối, mở máy chủ ở chế độ offline. Dừng máy chủ cũ trước nếu đang dùng cổng 3000.
+
+```powershell
+.\.venv\Scripts\python.exe -B .\collector\live.py --offline --port 3000
+```
+
 ## Bật cập nhật tự động hằng ngày
 
 Sau lần đồng bộ thành công đầu tiên, chạy một lần từ thư mục gốc.
@@ -188,7 +215,40 @@ Windows Task Scheduler chạy lúc **18:30 và 20:30 giờ Việt Nam** khi máy
 | `dist/research/` | Manifest và các tệp kết quả nghiên cứu theo snapshot |
 | `vercel.ts` | Cấu hình triển khai web với các origin HTTPS phục vụ dữ liệu và Live |
 
-Luồng dữ liệu lịch sử đi từ SSI qua `collector/` và SQLite. React đọc snapshot cùng kết quả do `research/` xuất bản, dùng `finance/` để tính theo lựa chọn của người xem, rồi hiển thị qua `ui/`.
+## Cấu trúc dữ liệu
+
+Collector lưu dữ liệu lịch sử từ SSI FastConnect vào `collector/market.sqlite`, rồi xuất `dist/data.json`. Quy trình nghiên cứu đọc SQLite và snapshot để tạo kết quả tương ứng. Luồng Live dùng WebSocket SSI ở backend Python và phục vụ trạng thái cùng bản tin gần nhất qua `GET /api/live` cho React.
+
+### SQLite và snapshot
+
+Các bảng dữ liệu nguồn trong SQLite giữ bản ghi dưới dạng JSON trong cột `payload`. Snapshot dùng ngày giao dịch `YYYY-MM-DD` và nối danh mục với lịch sử theo `symbol`.
+
+| Bảng SQLite | Trường cấp cao trong `data.json` | Khóa và nội dung |
+| --- | --- | --- |
+| `securities` | `securities` | Khóa `symbol`. Có sàn (`board`), tên mã, số cổ phiếu niêm yết và phân ngành ICB. |
+| `bars` | `rows` | Khóa `(symbol, day)`. Trong JSON, ngày là `trading_date`. Có giá OHLC, khối lượng và giá trị khớp lệnh, khối lượng và giá trị mua/bán nước ngoài. Snapshot thêm `actions_checked`, `corporate_event` và `data_quality_issues` nếu có lỗi chất lượng. |
+| `indices` | `indices` | Khóa `(symbol, day)`. Lưu giá đóng cửa các chỉ số VNINDEX, HNXINDEX và UPCOMINDEX. Snapshot thêm lợi suất `return` khi tính được. |
+| `events` | `events` | Khóa `(symbol, day, title)`, với `day` lấy từ ngày giao dịch không hưởng quyền `exright_date`. Lưu sự kiện doanh nghiệp. |
+| `action_checks`, `price_windows` | Không xuất thành danh sách riêng | Lưu ngày đã kiểm tra sự kiện và các khoảng ngày đã truy vấn giá theo mã. |
+| — | `meta` | Ghi nguồn, thời điểm tạo `generated_at`, trạng thái thu thập trong `run` và cờ `flow_scope_verified`. |
+
+Giá trị ngoại ròng bằng `total_foreign_buy_value − total_foreign_sell_value`, tính bằng VND. Khối lượng tính bằng cổ phiếu. Lợi suất trong kết quả nghiên cứu ở dạng thập phân, ví dụ `0.01` tương ứng 1%. Nếu thiếu một vế mua hoặc bán, giá trị ròng được để trống.
+
+### Kết quả nghiên cứu
+
+- `dist/research/manifest.json` ghi phiên bản cấu trúc và phương pháp, đơn vị, lịch phiên, độ phủ, danh mục kết quả theo mã và theo nhóm. `snapshot_sha256` nhận diện đúng tệp `dist/data.json` đã dùng để tính kết quả.
+- Mỗi phiên bản kết quả nằm trong một thư mục bên dưới `dist/research/`, chứa các tệp trong `stocks/`, `groups/` và tệp `benchmarks.json`. Khi chia sẻ dữ liệu để xem nghiên cứu, gửi cả snapshot và thư mục `dist/research/` tương ứng.
+- Kiểm tra SQLite và dữ liệu cổ phiếu trong snapshot mà không gọi SSI bằng `.\.venv\Scripts\python.exe -B .\collector\inspect_quality.py`.
+
+## Giới hạn đã biết
+
+| Phạm vi | Ảnh hưởng khi sử dụng |
+| --- | --- |
+| Độ phủ dữ liệu | Một số mã thiếu lịch sử hoặc có khoảng trống giữa các phiên. Lịch nghiên cứu dựa trên dữ liệu SSI quan sát được, nên có thể bỏ sót phiên thiếu trên toàn nguồn. Xem số liệu mới nhất trong [báo cáo độ phủ](DATA_QUALITY.md). |
+| Dữ liệu nguồn | SDK SSI có thể đã chuyển trường thiếu trong bản ghi cũ thành `0`. Giá OHLC được lưu theo nguồn. Lợi suất liên quan đến sự kiện doanh nghiệp, phiên chưa được kiểm tra sự kiện, giá lỗi hoặc khoảng trống bị loại theo [quy tắc nghiên cứu](docs/METHODOLOGY.md#công-thức-và-giới-hạn). |
+| Phạm vi giao dịch | Khi `flow_scope_verified=false`, phần nghiên cứu để trống chỉ báo chia ngoại ròng cho giá trị khớp lệnh vì phạm vi của hai đại lượng chưa được SSI xác nhận. |
+| Diễn giải thống kê | Dùng danh mục mã và phân ngành hiện tại có thể gây thiên lệch sống sót. Hồi quy mô tả mối liên hệ trong mẫu. Kiểm định T+1 là đánh giá hồi cứu và diễn giải cần dựa trên số phiên đã chấm cùng khoảng bất định. |
+| Live và lần tải đầu | Live phụ thuộc quyền streaming, kết nối SSI và giờ giao dịch. Ngoài phiên, giao diện có thể hiển thị bản tin cuối cùng nếu còn lưu. Lần mở các trang lịch sử phải tải toàn bộ snapshot, nên có thể chậm trên mạng hoặc thiết bị yếu. |
 
 ## Phát triển và kiểm thử
 
