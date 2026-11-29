@@ -7,7 +7,7 @@ import numpy as np
 from scipy import stats
 
 from collector.quality import finite
-from research.statistics import HAC_BANDWIDTH, fit_design
+from research.finance.statistics import HAC_BANDWIDTH, fit_design
 
 
 TRAIN_MIN = 80

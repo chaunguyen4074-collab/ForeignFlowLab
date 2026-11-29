@@ -10,11 +10,11 @@ import re
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 
 from collector.session_lock import session_lock
-from research.features import derive, index_features
-from research.forecast import EVALUATION_MIN, TRAIN_MIN, evaluate, walk_forward
-from research.groups import SECTOR_COVERAGE, basket, exchange_comparison, observed_quality
-from research.source import BENCHMARK, load_source, snapshot_digest
-from research.statistics import association_set, zero_flow_sensitivity
+from research.finance.features import derive, index_features
+from research.finance.forecast import EVALUATION_MIN, TRAIN_MIN, evaluate, walk_forward
+from research.finance.groups import SECTOR_COVERAGE, basket, exchange_comparison, observed_quality
+from research.data.source import BENCHMARK, load_source, snapshot_digest
+from research.finance.statistics import association_set, zero_flow_sensitivity
 
 
 ROOT = Path(__file__).resolve().parents[1]

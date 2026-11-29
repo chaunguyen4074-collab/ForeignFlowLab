@@ -14,12 +14,12 @@ try:
 except ModuleNotFoundError as error:
     raise unittest.SkipTest("Install requirements-research.txt to run research tests") from error
 
-from research.features import derive
-from research.forecast import evaluate, walk_forward
-from research.groups import basket
+from research.finance.features import derive
+from research.finance.forecast import evaluate, walk_forward
+from research.finance.groups import basket
 from research.publish import publish, read_json
-from research.source import snapshot_digest
-from research.statistics import correlation, ols_hac, pairs
+from research.data.source import snapshot_digest
+from research.finance.statistics import correlation, ols_hac, pairs
 from collector.sync import connect
 
 

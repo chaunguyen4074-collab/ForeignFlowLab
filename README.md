@@ -176,7 +176,9 @@ Windows Task Scheduler chạy lúc **18:30 và 20:30 giờ Việt Nam** khi máy
 | Đường dẫn | Vai trò |
 | --- | --- |
 | `collector/` | Kết nối SSI, lưu SQLite, xuất snapshot, phục vụ Live local và xuất bản dữ liệu lên Pages |
-| `research/` | Tính toán nghiên cứu bằng Python và xuất manifest cùng kết quả theo mã, sàn và ngành |
+| `research/data/` | Đọc SQLite ở chế độ chỉ đọc, đối chiếu snapshot và chuẩn bị dữ liệu nguồn cho nghiên cứu |
+| `research/finance/` | Tính lợi suất và dòng tiền, tổng hợp theo sàn/ngành, hồi quy HAC và kiểm định ngoài mẫu |
+| `research/publish.py` | Điều phối tính toán và xuất manifest cùng kết quả theo mã, sàn và ngành |
 | `UX/foreign-flow-lab/src/data-access/` | Đọc snapshot, research và Live API. Chứa Web Worker, adapter và hợp đồng dữ liệu nguồn |
 | `UX/foreign-flow-lab/src/finance/` | Tổng hợp dòng tiền, phân tích giá, phân nhóm vốn hóa, thống kê theo kỳ và đánh giá ngoài mẫu dùng trong React |
 | `UX/foreign-flow-lab/src/ui/` | Điều hướng, màn hình, biểu đồ, bản dịch và React hooks điều phối dữ liệu |

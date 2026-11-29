@@ -4,8 +4,8 @@ from collections import Counter, defaultdict
 from statistics import mean, median
 
 from collector.quality import finite
-from research.features import nonnegative, rolling_returns
-from research.statistics import association_set, correlation
+from research.finance.features import nonnegative, rolling_returns
+from research.finance.statistics import association_set, correlation
 
 
 SECTOR_COVERAGE = (1.0, 0.8, 0.5)
