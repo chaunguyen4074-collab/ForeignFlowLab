@@ -34,6 +34,7 @@ Xem [hướng dẫn triển khai Vercel](docs/OPERATIONS.md#7-đưa-website-lên
 - [Cài đặt trên Windows](#1-cài-công-cụ-trên-windows)
 - [Cấu hình SSI FastConnect](#4-cài-backend-và-cấu-hình-ssi)
 - [Chạy chương trình](#6-mở-foreignflowlab)
+- [Cấu trúc dự án](#cấu-trúc-dự-án)
 - [Cấu trúc dữ liệu](#cấu-trúc-dữ-liệu)
 - [Giới hạn đã biết](#giới-hạn-đã-biết)
 
@@ -200,20 +201,51 @@ Windows Task Scheduler chạy lúc **18:30 và 20:30 giờ Việt Nam** khi máy
 
 ## Cấu trúc dự án
 
-| Đường dẫn | Vai trò |
-| --- | --- |
-| `collector/` | Kết nối SSI, lưu SQLite, xuất snapshot, phục vụ Live local và xuất bản dữ liệu lên Pages |
-| `research/data/` | Đọc SQLite ở chế độ chỉ đọc, đối chiếu snapshot và chuẩn bị dữ liệu nguồn cho nghiên cứu |
-| `research/finance/` | Tính lợi suất và dòng tiền, tổng hợp theo sàn/ngành, hồi quy HAC và kiểm định ngoài mẫu |
-| `research/publish.py` | Điều phối tính toán và xuất manifest cùng kết quả theo mã, sàn và ngành |
-| `UX/foreign-flow-lab/src/data-access/` | Đọc snapshot, research và Live API. Chứa Web Worker, adapter và hợp đồng dữ liệu nguồn |
-| `UX/foreign-flow-lab/src/finance/` | Tổng hợp dòng tiền, phân tích giá, phân nhóm vốn hóa, thống kê theo kỳ và đánh giá ngoài mẫu dùng trong React |
-| `UX/foreign-flow-lab/src/ui/` | Điều hướng, màn hình, biểu đồ, bản dịch và React hooks điều phối dữ liệu |
-| `UX/foreign-flow-lab/src/demo/` | Dữ liệu mẫu từ bản thiết kế. Luồng SSI của React lấy dữ liệu qua `data-access/` |
-| `UX/foreign-flow-lab/tests/` | Kiểm thử frontend |
-| `dist/data.json` | Snapshot SSI, quản lý bằng Git LFS |
-| `dist/research/` | Manifest và các tệp kết quả nghiên cứu theo snapshot |
-| `vercel.ts` | Cấu hình triển khai web với các origin HTTPS phục vụ dữ liệu và Live |
+```text
+ForeignFlowLab/
+├── .vscode/                          # Thiết lập VS Code dùng chung trong repo
+├── build-vercel/                     # Gói web tĩnh sinh khi đóng gói cho Vercel
+│   └── react/
+│       └── assets/                    # JavaScript, CSS và tài nguyên đã build
+│           └── aistudio/              # Hình ảnh đi kèm gói Vercel
+├── collector/                        # Đồng bộ SSI, kiểm tra dữ liệu, phục vụ Live và xuất lên Pages
+├── deploy/
+│   └── static/                       # Hướng dẫn xuất bản dữ liệu lên Cloudflare Pages
+├── design-preview/                   # Máy chủ và lệnh mở bản xem trước thiết kế
+│   └── site/                          # HTML, CSS và JavaScript của bản xem trước
+├── dist/                             # Snapshot SSI qua Git LFS và tài nguyên web tĩnh
+│   └── research/                      # Manifest và kết quả sinh theo từng snapshot
+│       └── <phiên-bản>/
+│           ├── groups/                # Kết quả theo sàn và ngành
+│           └── stocks/                # Kết quả theo mã cổ phiếu
+├── docs/                             # Phương pháp nghiên cứu, vận hành và triển khai
+├── research/                         # Tính toán và xuất bản kết quả nghiên cứu
+│   ├── data/                          # Đọc SQLite và xác minh snapshot
+│   └── finance/                       # Lợi suất, dòng tiền, hồi quy HAC và kiểm định T+1
+├── scripts/                          # Đóng gói bản triển khai Vercel
+├── tests/                            # Kiểm thử Python, JavaScript và dữ liệu tham chiếu
+└── UX/
+    └── foreign-flow-lab/              # Ứng dụng React, TypeScript và Vite
+        ├── build/                     # Bản build React sinh cục bộ
+        │   └── assets/                # Tài nguyên đầu ra của Vite
+        │       └── aistudio/          # Hình ảnh sao chép từ public/
+        ├── design/                    # Bản thiết kế và tài liệu thiết kế gốc
+        ├── node_modules/              # Thư viện frontend sinh khi cài đặt
+        ├── public/
+        │   └── assets/
+        │       └── aistudio/          # Tài nguyên hình ảnh tĩnh
+        ├── src/
+        │   ├── data-access/           # Web Worker, adapter và kết nối API
+        │   │   └── contracts/         # Kiểu dữ liệu lịch sử và nghiên cứu
+        │   ├── demo/                 # Dữ liệu mẫu của bản thiết kế
+        │   ├── finance/              # Tính toán và tổng hợp chỉ số cho giao diện
+        │   └── ui/                   # Màn hình, điều hướng, bản dịch và kiểu giao diện
+        │       ├── components/       # Thành phần giao diện và biểu đồ
+        │       └── hooks/             # Nạp dữ liệu và quản lý trạng thái
+        └── tests/                     # Kiểm thử TypeScript của frontend
+```
+
+Các thư mục sinh khi cài đặt, build hoặc cập nhật dữ liệu xuất hiện sau khi chạy bước tương ứng. Các lệnh chính ở gốc repo gồm `start.bat` để mở dashboard, `update-data.bat` để đồng bộ dữ liệu và `install-daily-update.ps1` để đặt lịch. `vercel.ts` cấu hình bản web công khai, còn `research/publish.py` tạo manifest và các tệp kết quả.
 
 ## Cấu trúc dữ liệu
 
