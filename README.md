@@ -129,7 +129,7 @@ Chạy `update-data.bat` hoặc dùng lệnh sau trong PowerShell.
 .\.venv\Scripts\python.exe .\collector\daily.py
 ```
 
-Nếu chưa có SQLite, tác vụ bắt đầu nạp khoảng một năm lịch sử. Lần đầu có thể chạy lâu tùy phạm vi dữ liệu, tốc độ mạng và quyền SSI. Tác vụ sẽ đồng bộ SQLite, tạo snapshot, xuất nghiên cứu khớp snapshot và tạo báo cáo chất lượng.
+Nếu chưa có SQLite, tác vụ mặc định nạp 365 ngày tính tới ngày chạy. Lần đầu có thể chạy lâu tùy phạm vi dữ liệu, tốc độ mạng và quyền SSI. Tác vụ đồng bộ SQLite, tạo snapshot, xuất nghiên cứu khớp snapshot và tạo báo cáo chất lượng. Xem [phạm vi lịch sử và lịch cập nhật](#phạm-vi-lịch-sử-và-lịch-cập-nhật).
 
 Bạn có thể xem tiến độ từ **một cửa sổ PowerShell khác** trong thư mục gốc.
 
@@ -216,6 +216,14 @@ Windows Task Scheduler chạy lúc **18:30 và 20:30 giờ Việt Nam** khi máy
 ## Cấu trúc dữ liệu
 
 Collector lưu dữ liệu lịch sử từ SSI FastConnect vào `collector/market.sqlite`, rồi xuất `dist/data.json`. Quy trình nghiên cứu đọc SQLite và snapshot để tạo kết quả tương ứng. Luồng Live dùng WebSocket SSI ở backend Python và phục vụ trạng thái cùng bản tin gần nhất qua `GET /api/live` cho React.
+
+### Phạm vi lịch sử và lịch cập nhật
+
+Bộ dữ liệu công bố của ForeignFlowLab bắt đầu từ **tháng 11/2025**, với phiên đầu tiên được ghi nhận là **03/11/2025**, và kéo dài đến **phiên giao dịch gần nhất đã đồng bộ và công bố thành công**. Xem ngày kết thúc thực tế ở mục **Cập nhật** trên dashboard hoặc trong [báo cáo độ phủ dữ liệu](DATA_QUALITY.md).
+
+Sau khi [bật lịch cập nhật tự động](#bật-cập-nhật-tự-động-hằng-ngày), Windows Task Scheduler chạy mỗi ngày lúc **18:30 và 20:30 giờ Việt Nam** khi máy thu thập hoạt động và tài khoản Windows đã đăng nhập. Mỗi lượt giữ lịch sử đã lưu, bổ sung các phiên mới hoặc bị bỏ lỡ, và truy vấn lại khoảng 7 ngày trước ngày cuối đã lưu để nhận điều chỉnh từ SSI. Bản web hiển thị snapshot mới sau khi bộ dữ liệu được xuất bản thành công lên Cloudflare Pages.
+
+Dự án chọn **khoảng một năm lịch sử cho lần nạp ban đầu** để có chuỗi quan sát phục vụ phân tích theo độ trễ và kiểm định T+1 ở các mã hoặc nhóm đủ dữ liệu, đồng thời giảm số lượt gọi SSI, thời gian đồng bộ lần đầu và dung lượng snapshot mà trình duyệt phải tải. Phạm vi sẽ dài thêm khi có các phiên mới. Nếu khởi tạo lại từ SQLite trống, mốc bắt đầu mặc định được tính lùi 365 ngày từ ngày chạy.
 
 ### SQLite và snapshot
 
