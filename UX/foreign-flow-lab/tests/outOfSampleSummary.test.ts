@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { ForecastPrediction, PublishedForecast } from '../src/types/research.ts';
-import { scoreForecastPeriod, summarizeForecastPath } from '../src/services/outOfSampleSummary.ts';
+import type { ForecastPrediction, PublishedForecast } from '../src/data-access/contracts/research.ts';
+import { scoreForecastPeriod, summarizeForecastPath } from '../src/finance/outOfSampleSummary.ts';
 
 function prediction(target: string, baseline: number, extended: number, actual: number | null): ForecastPrediction {
   return {

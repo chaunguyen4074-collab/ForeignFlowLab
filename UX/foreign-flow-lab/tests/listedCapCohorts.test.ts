@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { DashboardData, DashboardRow } from '../src/services/dashboardData.ts';
-import { rankListedCapitalization, summarizeListedCapCohorts } from '../src/services/listedCapCohorts.ts';
+import type { DashboardData, DashboardRow } from '../src/data-access/dashboardData.ts';
+import { rankListedCapitalization, summarizeListedCapCohorts } from '../src/finance/listedCapCohorts.ts';
 
 function stock(symbol: string, listedShares?: number): DashboardData['securities'][number] {
   return { symbol, board: 'HOSE', nameVi: symbol, nameEn: symbol, icbCode: null, icbName: null, listedShares };

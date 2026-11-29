@@ -175,12 +175,18 @@ Windows Task Scheduler chạy lúc **18:30 và 20:30 giờ Việt Nam** khi máy
 
 | Đường dẫn | Vai trò |
 | --- | --- |
-| `UX/foreign-flow-lab/` | Mã nguồn React, TypeScript, Vite và kiểm thử frontend |
-| `collector/` | Thu thập SSI, tác vụ ngày, kiểm tra chất lượng, SQLite và máy chủ web |
-| `research/` | Xử lý dữ liệu, thống kê và kiểm định ngoài mẫu |
+| `collector/` | Kết nối SSI, lưu SQLite, xuất snapshot, phục vụ Live local và xuất bản dữ liệu lên Pages |
+| `research/` | Tính toán nghiên cứu bằng Python và xuất manifest cùng kết quả theo mã, sàn và ngành |
+| `UX/foreign-flow-lab/src/data-access/` | Đọc snapshot, research và Live API. Chứa Web Worker, adapter và hợp đồng dữ liệu nguồn |
+| `UX/foreign-flow-lab/src/finance/` | Tổng hợp dòng tiền, phân tích giá, phân nhóm vốn hóa, thống kê theo kỳ và đánh giá ngoài mẫu dùng trong React |
+| `UX/foreign-flow-lab/src/ui/` | Điều hướng, màn hình, biểu đồ, bản dịch và React hooks điều phối dữ liệu |
+| `UX/foreign-flow-lab/src/demo/` | Dữ liệu mẫu từ bản thiết kế. Luồng SSI của React lấy dữ liệu qua `data-access/` |
+| `UX/foreign-flow-lab/tests/` | Kiểm thử frontend |
 | `dist/data.json` | Snapshot SSI, quản lý bằng Git LFS |
 | `dist/research/` | Manifest và các tệp kết quả nghiên cứu theo snapshot |
 | `vercel.ts` | Cấu hình triển khai web với các origin HTTPS phục vụ dữ liệu và Live |
+
+Luồng dữ liệu lịch sử đi từ SSI qua `collector/` và SQLite. React đọc snapshot cùng kết quả do `research/` xuất bản, dùng `finance/` để tính theo lựa chọn của người xem, rồi hiển thị qua `ui/`.
 
 ## Phát triển và kiểm thử
 

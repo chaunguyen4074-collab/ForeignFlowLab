@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { adaptHistoricalSnapshot, loadHistoricalSnapshot } from '../src/services/historicalAdapter.ts';
-import type { RawDailyRow, RawEvent, RawSnapshot } from '../src/types/historical.ts';
+import { adaptHistoricalSnapshot, loadHistoricalSnapshot } from '../src/data-access/historicalAdapter.ts';
+import type { RawDailyRow, RawEvent, RawSnapshot } from '../src/data-access/contracts/historical.ts';
 
 const first = '2026-11-26';
 const second = '2026-11-27';

@@ -113,7 +113,9 @@ Sự kiện doanh nghiệp được truy vấn theo cửa sổ 5 ngày. Chỉ s�
 
 ## 7. Đưa website lên Vercel
 
-`vercel.ts` chạy từ thư mục gốc dự án. Bun cài dependency theo `bun.lock`, npm gọi Vite qua Node.js, rồi script đóng gói web tĩnh vào `build-vercel/`. Dashboard React phục vụ tại `/`. Đường dẫn `/react/` vẫn mở được dashboard, còn `/live.html` mở bảng Live riêng.
+Vercel phục vụ giao diện. Cloudflare Pages Free lưu bản lịch sử và nghiên cứu gần nhất để người xem vẫn mở được khi máy cá nhân tắt. Cách thiết lập và xuất bản dữ liệu có trong [hướng dẫn Cloudflare Pages](../deploy/static/README.md).
+
+`vercel.ts` chạy từ thư mục gốc dự án. Bun 1.4.0 cài dependency theo định dạng v2 của `bun.lock`, npm gọi Vite qua Node.js, rồi script đóng gói web tĩnh vào `build-vercel/`. Dashboard React phục vụ tại `/`. Đường dẫn `/react/` vẫn mở được dashboard, còn `/live.html` mở bảng Live riêng.
 
 | Mục | Giá trị |
 |---|---|
@@ -121,12 +123,11 @@ Sự kiện doanh nghiệp được truy vấn theo cửa sổ 5 ngày. Chỉ s�
 | Framework | Other |
 | Node.js | 24.x |
 | Output Directory | `build-vercel` |
-| `FOREIGNFLOW_DATA_ORIGIN` | Origin HTTPS phục vụ `/data.json` và `/research/` cùng thế hệ snapshot |
-| `FOREIGNFLOW_LIVE_ORIGIN` | Origin HTTPS của `/api/live`. Có thể bỏ trống nếu cùng với origin dữ liệu. |
+| `FOREIGNFLOW_DATA_ORIGIN` | URL gốc HTTPS của dự án Cloudflare Pages, ví dụ `https://foreignflowlab-history.pages.dev` |
 
-Đặt các origin trong Project Settings hoặc môi trường build. Chỉ nhập URL gốc HTTPS, không có path hoặc thông tin xác thực. Có thể dùng máy chủ Python hiện tại sau một proxy HTTPS hoặc phục vụ dữ liệu tĩnh từ kho đối tượng và chạy Live riêng. Giới hạn proxy của origin vào các đường dẫn công khai cần dùng. Collector, SQLite, backup và khóa SSI chỉ nằm ở máy chủ. Pipeline Vercel lấy dữ liệu qua rewrite, nên không cần đóng gói snapshot 178 MB hoặc tải đối tượng LFS để build web.
+Đặt URL Cloudflare Pages trong Project Settings hoặc môi trường build. Vercel chuyển các yêu cầu dữ liệu sang Pages. Collector, SQLite, bản sao lưu và khóa SSI nằm trên máy cá nhân. Live trên web công khai hiển thị trạng thái chỉ có dữ liệu lịch sử.
 
-Trên bản Preview, kiểm tra `/` mở Tổng quan, `/react/` mở cùng dashboard, và các đường dẫn `/live.html`, `/data.json`, `/research/manifest.json`, `/api/live` phản hồi đúng. Đối chiếu SHA-256 snapshot với manifest và kiểm tra API Live trong phiên trước khi đưa bản Preview lên production. Tác vụ ngày cập nhật dữ liệu tại origin, nên cập nhật dữ liệu không yêu cầu build lại frontend.
+Trên bản Preview, kiểm tra `/` mở Tổng quan và `/react/` mở cùng dashboard. Đối chiếu SHA-256 của snapshot sau giải nén từ `/data.json` với `/research/manifest.json`. Kiểm tra `/api/live` trả về trạng thái `disabled`. Tác vụ Windows xuất bản các bản cập nhật thẳng lên Pages, nên Vercel chỉ cần triển khai lại khi thay đổi giao diện hoặc cấu hình.
 
 Lịch nghỉ giao dịch Live lấy từ các thông báo của sàn trong `collector/trading_calendar.py`. Bổ sung ngày nghỉ thị trường cho năm mới hoặc khi Sở công bố điều chỉnh. Ngày thường chưa được khai báo dùng giờ giao dịch thông thường.
 

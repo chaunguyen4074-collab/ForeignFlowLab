@@ -4,8 +4,8 @@ import test from 'node:test';
 import {
   createResearchLoader, createResearchSnapshotIdentity, validateResearchArtifact,
   validateResearchArtifactPath, validateResearchManifest, validateSnapshotCompatibility,
-} from '../src/services/researchAdapter.ts';
-import type { ForecastMetrics, ResearchManifest, StockResearchArtifact } from '../src/types/research.ts';
+} from '../src/data-access/researchAdapter.ts';
+import type { ForecastMetrics, ResearchManifest, StockResearchArtifact } from '../src/data-access/contracts/research.ts';
 
 const day = '2026-11-26';
 const following = '2026-11-27';

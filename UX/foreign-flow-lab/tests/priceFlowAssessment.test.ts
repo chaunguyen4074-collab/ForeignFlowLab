@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { StockSessionData } from '../src/data/stockRegimeData.ts';
-import { summarizePriceFlow } from '../src/utils/regimeEngine.ts';
+import type { StockSessionData } from '../src/finance/stockTypes.ts';
+import { summarizePriceFlow } from '../src/finance/regimeEngine.ts';
 
 function session(dailyReturnPct: number | null, netForeignB: number | null, close: number | null = null): StockSessionData {
   return {

@@ -113,6 +113,16 @@ def run_daily():
             log.write(f'Data quality report exit code: {audit.returncode}\n')
             if code == 0:
                 status['last_success_at']=datetime.now(VN).isoformat()
+                if (ROOT / '.env.pages').is_file():
+                    try:
+                        pages = subprocess.run(
+                            [sys.executable, '-m', 'collector.publish_pages', '--deploy', '--daily-lock-held'],
+                            cwd=ROOT, stdout=log, stderr=log, env=environment, timeout=2100,
+                        )
+                        status['pages_exit_code'] = pages.returncode
+                    except (OSError, subprocess.TimeoutExpired) as exc:
+                        status['pages_exit_code'] = 1
+                        log.write(f'Cloudflare Pages publication failed: {type(exc).__name__}\n')
         except Exception as exc:
             status['failure_type']=type(exc).__name__
             log.write('Daily refresh failed: '+type(exc).__name__+'\n')

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { comparisonBase, summarizeFlows, type DashboardData, type DashboardRow } from '../src/services/dashboardData.ts';
+import { comparisonBase, summarizeFlows } from '../src/finance/flowSummary.ts';
+import { type DashboardData, type DashboardRow } from '../src/data-access/dashboardData.ts';
 
 const data: DashboardData = {
   identity: null, meta: { source: 'test', mode: 'ssi', generated_at: '', flow_scope_verified: false },
