@@ -312,7 +312,6 @@ def main():
         if not args.lazy_stream: server.ensure_streaming()
     else:
         store.state = 'offline'
-    print(f'Live dashboard: http://127.0.0.1:{args.port}/live.html',flush=True)
     print(f'React dashboard: http://127.0.0.1:{args.port}/',flush=True)
     try:
         server.serve_forever()
