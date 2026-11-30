@@ -18,4 +18,14 @@ $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances 
 $identity = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
 $principal = New-ScheduledTaskPrincipal -UserId $identity -LogonType Interactive -RunLevel Limited
 $taskName = 'ForeignFlowLab-Daily-' + (Split-Path $projectRoot -Leaf)
-Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $triggers -Settings $settings -Principal $principal -Description 'Refresh SSI daily prices at 18:30 and 20:30 Vietnam time; publish local dist/data.json.' -Force | Select-Object TaskName, State
+$dailyTask = @{ TaskName = $taskName; Action = $action; Trigger = $triggers; Settings = $settings; Principal = $principal }
+if (Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue) {
+    Set-ScheduledTask @dailyTask | Select-Object TaskName, State
+} else {
+    Register-ScheduledTask @dailyTask -Description 'Refresh SSI data at 18:30 and 20:30 Vietnam time and publish it to Cloudflare Pages when configured.' | Select-Object TaskName, State
+}
+
+$catchUpAction = New-ScheduledTaskAction -Execute $pythonPath -Argument ('{0} --catch-up' -f $action.Arguments) -WorkingDirectory $projectRoot
+$catchUpTrigger = New-ScheduledTaskTrigger -AtLogOn -User $identity
+$catchUpName = 'ForeignFlowLab-CatchUp-' + (Split-Path $projectRoot -Leaf)
+Register-ScheduledTask -TaskName $catchUpName -Action $catchUpAction -Trigger $catchUpTrigger -Settings $settings -Principal $principal -Description 'Check for a missed SSI refresh at Windows sign-in and publish the updated data.' -Force | Select-Object TaskName, State

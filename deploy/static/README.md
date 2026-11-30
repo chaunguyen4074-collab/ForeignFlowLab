@@ -21,6 +21,6 @@ FFL_PAGES_WRANGLER=C:/duong-dan/node_modules/wrangler/bin/wrangler.js
 
 ## Vận hành
 
-- Tác vụ Windows hiện có chạy lúc 18:30 và 20:30 giờ Việt Nam và có thể chạy bù sau khi máy khả dụng. Chạy `update-data.bat` nếu muốn cập nhật thủ công trước lịch.
+- Tác vụ Windows chạy lúc 18:30 và 20:30 giờ Việt Nam. Khi đăng nhập Windows, tác vụ chạy bù sẽ kiểm tra và cập nhật nếu đã lỡ lịch. Chạy `update-data.bat` nếu muốn cập nhật thủ công trước lịch.
 - Tập xuất bản chỉ chứa snapshot gzip, manifest, các artifact được manifest liệt kê và trạng thái Live tắt. SQLite, log, bản sao lưu và khóa SSI ở lại máy cá nhân.
-- Publisher xác minh SHA-256, giữ hai bộ research gần nhất bên cạnh bộ hiện tại và dừng nếu gói vượt giới hạn Pages Free. Xem `pages_exit_code` trong `collector/daily-status.json` hoặc kết quả Wrangler trong `collector/daily.log`. Kiểm tra lại quyền Cloudflare nếu đăng nhập hết hiệu lực.
+- Publisher xác minh SHA-256, giữ hai bộ research gần nhất bên cạnh bộ hiện tại và dừng nếu gói vượt giới hạn Pages Free. Nếu xuất bản thất bại, Task Scheduler thử lại sau 15 phút, tối đa 3 lần. Xem `pages_exit_code` trong `collector/daily-status.json` hoặc kết quả Wrangler trong `collector/daily.log`. Kiểm tra lại quyền Cloudflare nếu đăng nhập hết hiệu lực.

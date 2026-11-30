@@ -1,4 +1,5 @@
 """Refresh SSI data with bounded retries and a durable status for unattended runs."""
+import argparse
 import json
 import os
 import sqlite3
@@ -41,6 +42,22 @@ def write_status(status):
     tmp=path.with_suffix('.tmp')
     tmp.write_text(json.dumps(status,ensure_ascii=False,indent=2),encoding='utf-8')
     tmp.replace(path)
+
+
+def catch_up_needed(now, previous, publish_to_pages):
+    cutoff = now.replace(hour=20, minute=30, second=0, microsecond=0)
+    if now < cutoff:
+        first_run = cutoff - timedelta(hours=2)
+        cutoff = first_run if now >= first_run else cutoff - timedelta(days=1)
+    try:
+        last_success = datetime.fromisoformat(previous.get('last_success_at') or '')
+    except (TypeError, ValueError):
+        return True
+    return (
+        last_success.utcoffset() is None
+        or last_success < cutoff
+        or (publish_to_pages and previous.get('pages_exit_code') != 0)
+    )
 
 
 def retryable(code, result):
@@ -111,18 +128,22 @@ def run_daily():
             status['audit_exit_code']=audit.returncode
             code=code or audit.returncode
             log.write(f'Data quality report exit code: {audit.returncode}\n')
+            if code == 0 and (ROOT / '.env.pages').is_file():
+                try:
+                    pages = subprocess.run(
+                        [sys.executable, '-m', 'collector.publish_pages', '--deploy', '--daily-lock-held'],
+                        cwd=ROOT, stdout=log, stderr=log, env=environment, timeout=2100,
+                    )
+                    code = pages.returncode
+                except (OSError, subprocess.TimeoutExpired) as exc:
+                    code = 1
+                    log.write(f'Cloudflare Pages publication failed: {type(exc).__name__}\n')
+                status['pages_exit_code'] = code
+                if code:
+                    status['failure_type'] = 'PagesPublicationFailed'
+                log.write(f'Cloudflare Pages publication exit code: {code}\n')
             if code == 0:
                 status['last_success_at']=datetime.now(VN).isoformat()
-                if (ROOT / '.env.pages').is_file():
-                    try:
-                        pages = subprocess.run(
-                            [sys.executable, '-m', 'collector.publish_pages', '--deploy', '--daily-lock-held'],
-                            cwd=ROOT, stdout=log, stderr=log, env=environment, timeout=2100,
-                        )
-                        status['pages_exit_code'] = pages.returncode
-                    except (OSError, subprocess.TimeoutExpired) as exc:
-                        status['pages_exit_code'] = 1
-                        log.write(f'Cloudflare Pages publication failed: {type(exc).__name__}\n')
         except Exception as exc:
             status['failure_type']=type(exc).__name__
             log.write('Daily refresh failed: '+type(exc).__name__+'\n')
@@ -134,10 +155,17 @@ def run_daily():
     return code
 
 
-def main():
+def main(catch_up=False):
     with session_lock(ROOT/'collector/daily-update.lock'):
+        if catch_up and not catch_up_needed(
+            datetime.now(VN), read_json(ROOT / 'collector/daily-status.json'),
+            (ROOT / '.env.pages').is_file(),
+        ):
+            return 0
         return run_daily()
 
 
 if __name__ == '__main__':
-    raise SystemExit(main())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--catch-up', action='store_true', help='Run only when a scheduled update is due.')
+    raise SystemExit(main(catch_up=parser.parse_args().catch_up))

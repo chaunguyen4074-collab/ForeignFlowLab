@@ -4,7 +4,7 @@ import sqlite3
 import tempfile
 import unittest
 from contextlib import closing
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 from unittest.mock import patch
 from types import SimpleNamespace
@@ -28,6 +28,36 @@ class DailyTests(unittest.TestCase):
     def test_first_run_collects_a_year(self):
         with tempfile.TemporaryDirectory() as directory:
             self.assertEqual(daily.update_start(Path(directory) / 'missing.sqlite', date(2026, 11, 16)), date(2025, 11, 16))
+
+    def test_sign_in_catches_up_only_when_the_latest_scheduled_update_is_missing(self):
+        previous = {'last_success_at': '2026-11-29T21:36:17+07:00', 'pages_exit_code': 0}
+        before = datetime(2026, 11, 30, 9, tzinfo=daily.VN)
+        after = datetime(2026, 11, 30, 22, tzinfo=daily.VN)
+        self.assertFalse(daily.catch_up_needed(before, previous, publish_to_pages=True))
+        self.assertTrue(daily.catch_up_needed(after, previous, publish_to_pages=True))
+        self.assertTrue(daily.catch_up_needed(before, {**previous, 'pages_exit_code': 1}, publish_to_pages=True))
+        first_run = {**previous, 'last_success_at': '2026-11-30T19:00:00+07:00'}
+        self.assertFalse(daily.catch_up_needed(after.replace(hour=20, minute=29), first_run, publish_to_pages=True))
+        self.assertTrue(daily.catch_up_needed(after, first_run, publish_to_pages=True))
+
+    def test_pages_failure_returns_a_failed_task_result_for_windows_to_retry(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'collector').mkdir()
+            (root / '.env.pages').touch()
+            status_path = root / 'collector/daily-status.json'
+            status_path.write_text(json.dumps({'last_success_at': 'previous-success'}), encoding='utf-8')
+            with patch.object(daily, 'ROOT', root), patch.object(daily.subprocess, 'run', side_effect=[
+                SimpleNamespace(returncode=0), SimpleNamespace(returncode=0), SimpleNamespace(returncode=0),
+                SimpleNamespace(returncode=1),
+            ]) as run:
+                self.assertEqual(daily.main(), 1)
+            self.assertEqual(run.call_args.args[0][1:], ['-m', 'collector.publish_pages', '--deploy', '--daily-lock-held'])
+            status = json.loads(status_path.read_text(encoding='utf-8'))
+            self.assertEqual(status['last_success_at'], 'previous-success')
+            self.assertEqual(status['state'], 'failed')
+            self.assertEqual(status['failure_type'], 'PagesPublicationFailed')
+            self.assertEqual(status['pages_exit_code'], 1)
 
     def test_quality_report_runs_even_if_the_source_update_fails(self):
         with tempfile.TemporaryDirectory() as directory:
